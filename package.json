@@ -59,6 +59,7 @@
     "locale/*.json"
   ],
   "scripts": {
+    "check": "pnpm run lint && pnpm run typecheck && pnpm test && pnpm run check:readmes && pnpm run verify:self-contained && pnpm run check:lockfile",
     "build": "tsc --noEmitOnError && node scripts/fix-dts.mjs",
     "prepare": "tsc --noEmitOnError && node scripts/fix-dts.mjs",
     "prepublishOnly": "pnpm run typecheck:ci && tsc --noEmitOnError && node scripts/fix-dts.mjs && pnpm run test",
