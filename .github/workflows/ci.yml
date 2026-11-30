@@ -29,37 +29,8 @@ jobs:
       - name: Install
         run: pnpm install --frozen-lockfile
 
-      - name: Typecheck
-        run: pnpm run typecheck
-      - name: Typecheck (published line)
-        run: pnpm run typecheck:ci
-
-      - name: Lint
-        run: pnpm run lint
-
-      - name: Test
-        run: pnpm run test
-
-      - name: Skill-pack layout verification
-        run: pnpm run verify:skills
-
-      - name: Coverage
-        run: pnpm run test:coverage
-
-      - name: README sync (five languages)
-        run: pnpm run check:readmes
-
-      - name: Build
-        run: pnpm run build
-
-      - name: Verify self-contained dependency specs
-        run: pnpm run verify:self-contained
-
-      - name: Verify built artifacts
-        run: pnpm run verify:artifacts
-
-      - name: Pack smoke
-        run: pnpm run pack:check
+      - name: Check
+        run: pnpm run check
 
       - name: Built artifacts are fresh
         run: git diff --exit-code lib
