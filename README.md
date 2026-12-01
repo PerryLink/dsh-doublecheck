@@ -1,8 +1,8 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/dsh-doublecheck-hero-zh-dark.webp">
-  <img src="docs/assets/dsh-doublecheck-hero-zh-light.webp" width="100%" alt="dsh-doublecheck 配图：左侧是插件名与「先证后交」；右侧是一次 /gate run 定下的交付报告——需求拷问 6/6 通过，测试证据因覆盖率 61% 低于 80% 下限亮红灯，实现一致性只有一条 minor 警告、不翻转裁决，最终裁决为 rework（1 个红灯）">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PerryLink/dsh-doublecheck/main/docs/assets/dsh-doublecheck-hero-zh-dark.webp">
+  <img src="https://raw.githubusercontent.com/PerryLink/dsh-doublecheck/main/docs/assets/dsh-doublecheck-hero-zh-light.webp" width="100%" alt="dsh-doublecheck 配图：左侧是插件名与「先证后交」；右侧是一次 /gate run 定下的交付报告——需求拷问 6/6 通过，测试证据因覆盖率 61% 低于 80% 下限亮红灯，实现一致性只有一条 minor 警告、不翻转裁决，最终裁决为 rework（1 个红灯）">
 </picture>
 
 # dsh-doublecheck
@@ -40,7 +40,7 @@ dsh plugin --profile <name> add dsh-doublecheck
 
 ## 它是什么
 
-![dsh-doublecheck 真实终端运行](docs/assets/dsh-doublecheck-demo.gif)
+![dsh-doublecheck 真实终端运行](https://raw.githubusercontent.com/PerryLink/dsh-doublecheck/main/docs/assets/dsh-doublecheck-demo.gif)
 
 *本仓库一次真实运行的动图回放。*
 
@@ -51,8 +51,8 @@ dsh plugin --profile <name> add dsh-doublecheck
 它不替你写代码，也不判断代码好不好看；它只做一件事——让「做完了」这句话必须带上证据。
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/dsh-doublecheck-flow-v5-dark.svg">
-  <img src="docs/assets/dsh-doublecheck-flow-v5-light.svg" width="100%" alt="dsh-doublecheck 结构图：左侧持久会话日志（tool/call、tool/result、user/message、autoReview/verdict、dsh-eval report，以及 doublecheck/state、doublecheck/gate）经总线进入四阶段清单——需求拷问与测试证据是 0 模型调用的确定性折叠，实现一致性与评审结论各起一个分叉评审者；只有失败的检查汇入右侧裁决轨，警告与跳过永不翻转裁决；底部是 gate-report.md / gate-report.json、CI 退出码与 120 字符以内的单行投影">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PerryLink/dsh-doublecheck/main/docs/assets/dsh-doublecheck-flow-v5-dark.svg">
+  <img src="https://raw.githubusercontent.com/PerryLink/dsh-doublecheck/main/docs/assets/dsh-doublecheck-flow-v5-light.svg" width="100%" alt="dsh-doublecheck 结构图：左侧持久会话日志（tool/call、tool/result、user/message、autoReview/verdict、dsh-eval report，以及 doublecheck/state、doublecheck/gate）经总线进入四阶段清单——需求拷问与测试证据是 0 模型调用的确定性折叠，实现一致性与评审结论各起一个分叉评审者；只有失败的检查汇入右侧裁决轨，警告与跳过永不翻转裁决；底部是 gate-report.md / gate-report.json、CI 退出码与 120 字符以内的单行投影">
 </picture>
 
 ## 三步上手

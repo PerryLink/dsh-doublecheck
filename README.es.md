@@ -1,8 +1,8 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/dsh-doublecheck-hero-en-dark.webp">
-  <img src="docs/assets/dsh-doublecheck-hero-en-light.webp" width="100%" alt="dsh-doublecheck: el nombre y el titular Prove it first a la izquierda; a la derecha, el informe que fija un /gate run — los requisitos pasan 6/6, las pruebas están en rojo porque la cobertura es del 61% frente a un mínimo del 80%, la consistencia solo tiene un aviso menor que no cambia el veredicto, y el veredicto final es rework con un elemento en rojo">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PerryLink/dsh-doublecheck/main/docs/assets/dsh-doublecheck-hero-en-dark.webp">
+  <img src="https://raw.githubusercontent.com/PerryLink/dsh-doublecheck/main/docs/assets/dsh-doublecheck-hero-en-light.webp" width="100%" alt="dsh-doublecheck: el nombre y el titular Prove it first a la izquierda; a la derecha, el informe que fija un /gate run — los requisitos pasan 6/6, las pruebas están en rojo porque la cobertura es del 61% frente a un mínimo del 80%, la consistencia solo tiene un aviso menor que no cambia el veredicto, y el veredicto final es rework con un elemento en rojo">
 </picture>
 
 # dsh-doublecheck
@@ -45,11 +45,11 @@ Un `/gate run` pliega lo que ya ocurrió en la sesión en una lista de cuatro fa
 No escribe tu código ni juzga su aspecto. Hace una sola cosa: que la frase «ya está» lleve pruebas detrás.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/dsh-doublecheck-flow-v5-dark.svg">
-  <img src="docs/assets/dsh-doublecheck-flow-v5-light.svg" width="100%" alt="Estructura de dsh-doublecheck: a la izquierda el registro de sesión durable — tool/call, tool/result, user/message, autoReview/verdict, dsh-eval report y doublecheck/state, doublecheck/gate — alimenta cuatro filas de fase: requisitos y pruebas se pliegan de forma determinista sin llamadas al modelo, consistencia y revisión lanzan cada una un revisor de solo lectura; solo una comprobación fallida cruza a la vía del veredicto, los avisos y las omisiones nunca lo cambian, y el pie lleva gate-report.md, gate-report.json, el código de salida de CI y la proyección de una línea acotada">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PerryLink/dsh-doublecheck/main/docs/assets/dsh-doublecheck-flow-v5-dark.svg">
+  <img src="https://raw.githubusercontent.com/PerryLink/dsh-doublecheck/main/docs/assets/dsh-doublecheck-flow-v5-light.svg" width="100%" alt="Estructura de dsh-doublecheck: a la izquierda el registro de sesión durable — tool/call, tool/result, user/message, autoReview/verdict, dsh-eval report y doublecheck/state, doublecheck/gate — alimenta cuatro filas de fase: requisitos y pruebas se pliegan de forma determinista sin llamadas al modelo, consistencia y revisión lanzan cada una un revisor de solo lectura; solo una comprobación fallida cruza a la vía del veredicto, los avisos y las omisiones nunca lo cambian, y el pie lleva gate-report.md, gate-report.json, el código de salida de CI y la proyección de una línea acotada">
 </picture>
 
-![dsh-doublecheck: ejecución real de terminal](docs/assets/dsh-doublecheck-demo.gif)
+![dsh-doublecheck: ejecución real de terminal](https://raw.githubusercontent.com/PerryLink/dsh-doublecheck/main/docs/assets/dsh-doublecheck-demo.gif)
 
 *Repetición animada de una ejecución real registrada en este repositorio.*
 

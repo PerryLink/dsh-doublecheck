@@ -1,8 +1,8 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/dsh-doublecheck-hero-en-dark.webp">
-  <img src="docs/assets/dsh-doublecheck-hero-en-light.webp" width="100%" alt="dsh-doublecheck: बाईं ओर नाम और Prove it first शीर्षक; दाईं ओर वह रिपोर्ट जो /gate run तय करता है — ज़रूरतें 6/6 पास, टेस्ट लाल हैं क्योंकि कवरेज 61% है जबकि न्यूनतम 80% है, consistency में केवल एक मामूली चेतावनी है जो फ़ैसला नहीं बदलती, और अंतिम फ़ैसला एक लाल मद के साथ rework है">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PerryLink/dsh-doublecheck/main/docs/assets/dsh-doublecheck-hero-en-dark.webp">
+  <img src="https://raw.githubusercontent.com/PerryLink/dsh-doublecheck/main/docs/assets/dsh-doublecheck-hero-en-light.webp" width="100%" alt="dsh-doublecheck: बाईं ओर नाम और Prove it first शीर्षक; दाईं ओर वह रिपोर्ट जो /gate run तय करता है — ज़रूरतें 6/6 पास, टेस्ट लाल हैं क्योंकि कवरेज 61% है जबकि न्यूनतम 80% है, consistency में केवल एक मामूली चेतावनी है जो फ़ैसला नहीं बदलती, और अंतिम फ़ैसला एक लाल मद के साथ rework है">
 </picture>
 
 # dsh-doublecheck
@@ -45,11 +45,11 @@ dsh plugin --profile <name> add dsh-doublecheck
 यह आपका कोड नहीं लिखता और न ही उसकी सुंदरता तय करता है। यह एक ही काम करता है: «काम हो गया» वाक्य के पीछे सबूत खड़ा करता है।
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/dsh-doublecheck-flow-v5-dark.svg">
-  <img src="docs/assets/dsh-doublecheck-flow-v5-light.svg" width="100%" alt="dsh-doublecheck की संरचना: बाईं ओर टिकाऊ सेशन लॉग — tool/call, tool/result, user/message, autoReview/verdict, dsh-eval report तथा doublecheck/state, doublecheck/gate — चार चरण-पंक्तियों को खिलाता है: requirements और tests बिना किसी मॉडल कॉल के नियतात्मक रूप से मोड़े जाते हैं, consistency और review प्रत्येक एक केवल-पढ़ने वाला समीक्षक चलाते हैं; केवल विफल जाँच निर्णय-पथ में जाती है, चेतावनियाँ और छूटे हुए कभी उसे नहीं बदलते, और नीचे gate-report.md, gate-report.json, CI निकास कोड और सीमित एक-पंक्ति प्रोजेक्शन दिए गए हैं">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PerryLink/dsh-doublecheck/main/docs/assets/dsh-doublecheck-flow-v5-dark.svg">
+  <img src="https://raw.githubusercontent.com/PerryLink/dsh-doublecheck/main/docs/assets/dsh-doublecheck-flow-v5-light.svg" width="100%" alt="dsh-doublecheck की संरचना: बाईं ओर टिकाऊ सेशन लॉग — tool/call, tool/result, user/message, autoReview/verdict, dsh-eval report तथा doublecheck/state, doublecheck/gate — चार चरण-पंक्तियों को खिलाता है: requirements और tests बिना किसी मॉडल कॉल के नियतात्मक रूप से मोड़े जाते हैं, consistency और review प्रत्येक एक केवल-पढ़ने वाला समीक्षक चलाते हैं; केवल विफल जाँच निर्णय-पथ में जाती है, चेतावनियाँ और छूटे हुए कभी उसे नहीं बदलते, और नीचे gate-report.md, gate-report.json, CI निकास कोड और सीमित एक-पंक्ति प्रोजेक्शन दिए गए हैं">
 </picture>
 
-![dsh-doublecheck का असली टर्मिनल रन](docs/assets/dsh-doublecheck-demo.gif)
+![dsh-doublecheck का असली टर्मिनल रन](https://raw.githubusercontent.com/PerryLink/dsh-doublecheck/main/docs/assets/dsh-doublecheck-demo.gif)
 
 *इस रिपॉज़िटरी में दर्ज असली रन का एनिमेटेड रीप्ले।*
 

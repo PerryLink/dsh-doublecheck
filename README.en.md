@@ -1,8 +1,8 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/dsh-doublecheck-hero-en-dark.webp">
-  <img src="docs/assets/dsh-doublecheck-hero-en-light.webp" width="100%" alt="dsh-doublecheck: the name and the headline Prove it first on the left; on the right the gate report a /gate run settles — requirements pass 6/6, tests are red because coverage is 61% against an 80% minimum, consistency carries one minor warning that does not flip the verdict, and the settled verdict is rework with one red item">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PerryLink/dsh-doublecheck/main/docs/assets/dsh-doublecheck-hero-en-dark.webp">
+  <img src="https://raw.githubusercontent.com/PerryLink/dsh-doublecheck/main/docs/assets/dsh-doublecheck-hero-en-light.webp" width="100%" alt="dsh-doublecheck: the name and the headline Prove it first on the left; on the right the gate report a /gate run settles — requirements pass 6/6, tests are red because coverage is 61% against an 80% minimum, consistency carries one minor warning that does not flip the verdict, and the settled verdict is rework with one red item">
 </picture>
 
 # dsh-doublecheck
@@ -47,8 +47,8 @@ A `/gate run` folds what already happened in the session into a four-phase check
 It does not write your code and it does not judge how the code looks. It does one thing: it makes the sentence "it's done" carry evidence.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/dsh-doublecheck-flow-v5-dark.svg">
-  <img src="docs/assets/dsh-doublecheck-flow-v5-light.svg" width="100%" alt="dsh-doublecheck structure: the durable session log on the left — tool/call, tool/result, user/message, autoReview/verdict, dsh-eval report plus doublecheck/state and doublecheck/gate — feeds four phase rows: requirements and tests fold deterministically with no model call, consistency and review each fork one read-only reviewer; only a failing check crosses into the verdict rail, warnings and skips never flip it, and the footer carries gate-report.md, gate-report.json, the CI exit code and the bounded one-line projection">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PerryLink/dsh-doublecheck/main/docs/assets/dsh-doublecheck-flow-v5-dark.svg">
+  <img src="https://raw.githubusercontent.com/PerryLink/dsh-doublecheck/main/docs/assets/dsh-doublecheck-flow-v5-light.svg" width="100%" alt="dsh-doublecheck structure: the durable session log on the left — tool/call, tool/result, user/message, autoReview/verdict, dsh-eval report plus doublecheck/state and doublecheck/gate — feeds four phase rows: requirements and tests fold deterministically with no model call, consistency and review each fork one read-only reviewer; only a failing check crosses into the verdict rail, warnings and skips never flip it, and the footer carries gate-report.md, gate-report.json, the CI exit code and the bounded one-line projection">
 </picture>
 
 ## Three-step setup
@@ -171,7 +171,7 @@ Red lights are failed checks (a missing spec, a failing latest run, coverage bel
 
 ## Examples
 
-![dsh-doublecheck: real terminal run](docs/assets/dsh-doublecheck-demo.gif)
+![dsh-doublecheck: real terminal run](https://raw.githubusercontent.com/PerryLink/dsh-doublecheck/main/docs/assets/dsh-doublecheck-demo.gif)
 
 *Animated replay of a real run recorded in this repository.*
 
