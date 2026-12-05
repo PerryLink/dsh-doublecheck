@@ -64,6 +64,11 @@ All notable changes to dsh-doublecheck are recorded here, newest first.
 
 ## [Unreleased]
 
+## [0.9.38] - 2026-12-05
+
+- Compatibility: declare DeepSeek Harness 0.2.3-alpha.4 support (>=0.2.3-0 <0.3.0-0 in engines.dsh and every @deepseek-ai/dsh-* peer range) and refresh README verification stamps.
+- Session migration: take `Session` from `@deepseek-ai/dsh-session-store` and build the append-capability probe from `ArraySessionData` + `Session.fromData` (0.2.3 removed `Session.create`); the lifecycle test now creates its live session through `ctx.sessions.prepare` + `enter`/`announce` instead of the removed `ctx.sessions.create`.
+
 ## [0.9.35] - 2026-11-22
 
 ### Changed

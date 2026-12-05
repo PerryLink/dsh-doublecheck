@@ -11,7 +11,7 @@
 
 O portão de qualidade de entrega para o DeepSeek Harness: duas linhas de plugin vigiam o mesmo registro de sessão reproduzível e transformam o ciclo de disciplina grill → design → red → green → review → verify em comandos, ferramentas e um veredicto que fica registrado em um relatório.
 
-Última verificação: DeepSeek Harness `dsh-v0.2.3-alpha.1` (2026-11-22).
+Última verificação: DeepSeek Harness `dsh-v0.2.3-alpha.4` (2026-12-05).
 
 [Instalar](#instalação-em-três-passos) · [Configuração](#configuração) · [FAQ](#faq) · [简体中文](README.md) · [English](README.en.md) · [Español](README.es.md) · [Português](README.pt.md) · [हिन्दी](README.hi.md)
 
@@ -52,7 +52,6 @@ Ele não escreve o seu código nem julga a aparência dele. Faz uma coisa só: f
 ![dsh-doublecheck: execução real de terminal](https://raw.githubusercontent.com/PerryLink/dsh-doublecheck/main/docs/assets/dsh-doublecheck-demo.gif)
 
 *Repetição animada de uma execução real registrada neste repositório.*
-
 
 ## Instalação em três passos
 
@@ -434,7 +433,7 @@ Prova estática: `dsh-plugin-doctor` K10–K13 informa `pass` em cada verificaç
 
 | Superfície | Estado |
 |---|---|
-| Harness | DeepSeek Harness `dsh-v0.2.2-rc.4` (adaptado 2026-11-18): `engines.dsh` ganha `>=0.2.2-0 <0.3.0` (toda linha anterior continua admitida); os caminhos do portão e da projeção são cobertos pela suíte rc.1. |
+| Harness | DeepSeek Harness `dsh-v0.2.3-alpha.4` (adaptado 2026-12-05): `Session` vem de `@deepseek-ai/dsh-session-store` e a sonda de append é construída com `ArraySessionData` + `Session.fromData`; `engines.dsh` ganha `>=0.2.3-0 <0.3.0-0` e todos os intervalos anteriores continuam declarados. |
 | Node | `^22.19.0 \|\| >=24.9.0` |
 | Plataformas | Todas (host puro; sem código nativo, sem requisições de rede próprias) |
 | Modelo | Qualquer (a guarda nunca chama um modelo; as fases de crítico e revisor rodam como subagents do harness) |

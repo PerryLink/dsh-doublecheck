@@ -4,10 +4,11 @@ import type { Agent } from '@deepseek-ai/dsh-agent'
 import { CallId } from './call-id.ts'
 import type { Session, SessionEvent } from '@deepseek-ai/dsh-session'
 import { SessionId } from '@deepseek-ai/dsh-session'
+import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
 import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
 import { defineTool, ToolRuntime } from '@deepseek-ai/dsh-tools'
 import type { PreToolDecision, ToolExecution } from '@deepseek-ai/dsh-tools'
-import * as NativeToolExecutor from '@deepseek-ai/dsh-tool-executor-native'
+import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
 import * as guardModule from '../src/guard/index.ts'
 import { SPEC_TOOL_NAME } from '../src/domain/stages.ts'
 import type { GuardIntensity, ReviewFinding } from '../src/events.ts'
@@ -57,10 +58,11 @@ interface SetupOptions {
 
 async function setup(config: guardModule.Config = fullConfig(), options: SetupOptions = {}) {
   const ctx = new Context()
+  await ctx.plugin(SessionProjectionRegistry)
   await ctx.plugin(SystemPrompt)
   await ctx.plugin(ToolRuntime)
-  // 0.2.2: raw batch execution lives behind a pluggable executor.
-  await ctx.plugin(NativeToolExecutor)
+  // 0.2.3: execution is built into ToolRuntime; the root registry selects the tools.
+  await ctx.plugin(NativeToolRegistry)
   const editTool = defineTool({
     name: 'edit',
     description: 'edit a file',
@@ -280,8 +282,10 @@ describe('doublecheck-guard', () => {
     ]
     for (const config of cases) {
       const ctx = new Context()
+      await ctx.plugin(SessionProjectionRegistry)
       await ctx.plugin(SystemPrompt)
       await ctx.plugin(ToolRuntime)
+      await ctx.plugin(NativeToolRegistry)
       class FakeCommands extends Service {
         constructor(childCtx: Context) {
           super(childCtx, 'commands')

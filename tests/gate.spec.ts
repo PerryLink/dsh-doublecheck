@@ -3,8 +3,10 @@ import { Context, Service } from '@deepseek-ai/cordis'
 import type { Agent } from '@deepseek-ai/dsh-agent'
 import type { SessionEvent } from '@deepseek-ai/dsh-session'
 import { SessionId } from '@deepseek-ai/dsh-session'
+import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
 import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
 import { defineTool, ToolRuntime } from '@deepseek-ai/dsh-tools'
+import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
 import * as guardModule from '../src/guard/index.ts'
 import { compileDetection, type TestRunDetection } from '../src/domain/evidence.ts'
 import {
@@ -416,8 +418,10 @@ interface GateSetupOptions {
 
 async function setup(config: guardModule.Config = fullConfig(), options: GateSetupOptions = {}) {
   const ctx = new Context()
+  await ctx.plugin(SessionProjectionRegistry)
   await ctx.plugin(SystemPrompt)
   await ctx.plugin(ToolRuntime)
+  await ctx.plugin(NativeToolRegistry)
   const editTool = defineTool({
     name: 'edit',
     description: 'edit a file',
@@ -770,8 +774,10 @@ describe('/gate command', () => {
     ]
     for (const config of cases) {
       const ctx = new Context()
+      await ctx.plugin(SessionProjectionRegistry)
       await ctx.plugin(SystemPrompt)
       await ctx.plugin(ToolRuntime)
+      await ctx.plugin(NativeToolRegistry)
       class FakeCommands extends Service {
         constructor(childCtx: Context) {
           super(childCtx, 'commands')

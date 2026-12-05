@@ -7,13 +7,13 @@
 
 # dsh-doublecheck
 
-当前版本 `0.9.37`。
+当前版本 `0.9.38`。
 
 **把交付从「自称完成」变成有证据的裁决：需求先拷问，测试先红后绿，交接之前由四阶段门禁给出可交付 / 返工。**
 
 DeepSeek Harness 的交付质量门禁：两个插件行盯住同一份可重放的会话日志，把 grill → design → red → green → review → verify 的纪律闭环变成命令、工具，和一条会被写进报告的裁决。
 
-最近一次核验：DeepSeek Harness `dsh-v0.2.3-alpha.1`（2026-11-22）。
+最近一次核验：DeepSeek Harness `dsh-v0.2.3-alpha.4`（2026-12-05）。
 
 [安装](#三步上手) · [配置](#配置) · [FAQ](#faq) · [简体中文](README.md) · [English](README.en.md) · [Español](README.es.md) · [Português](README.pt.md) · [हिन्दी](README.hi.md)
 
@@ -435,7 +435,7 @@ profile patch 覆盖示例：
 
 | 方面 | 状态 |
 |---|---|
-| Harness | DeepSeek Harness `dsh-v0.2.2-rc.4`（2026-11-18 已适配）：`engines.dsh` 增加 `>=0.2.2-0 <0.3.0`，此前每一条线仍被接受；门禁与投影路径由 rc.1 测试套件覆盖。 |
+| Harness | DeepSeek Harness `dsh-v0.2.3-alpha.4`（2026-12-05 已适配）：`Session` 改从 `@deepseek-ai/dsh-session-store` 导入，探针改用 `ArraySessionData` + `Session.fromData` 构造；`engines.dsh` 增加 `>=0.2.3-0 <0.3.0-0`，此前每一条线仍被声明。 |
 | Node | `^22.19.0 \|\| >=24.9.0` |
 | 平台 | 全部（纯宿主；无原生代码，自身不发起网络请求） |
 | 模型 | 任意（守卫本身从不调用模型；批评者与评审者阶段作为宿主 subagent 运行） |

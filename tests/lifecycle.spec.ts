@@ -10,10 +10,14 @@
 
 import { Context, type Fiber } from '@deepseek-ai/cordis'
 import CommandRuntime from '@deepseek-ai/dsh-commands'
-import SessionStore, { SessionId, type Session } from '@deepseek-ai/dsh-session'
+import { checkSessionLog, SessionId, type Session } from '@deepseek-ai/dsh-session'
+import { ArraySessionData } from '@deepseek-ai/dsh-session-data'
+import SessionStore from '@deepseek-ai/dsh-session-store'
 import SkillRegistry from '@deepseek-ai/dsh-skill'
+import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
 import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
 import ToolRuntime from '@deepseek-ai/dsh-tools'
+import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
 import Loader from '@deepseek-ai/cordis-plugin-loader'
 import { describe, expect, it } from 'vitest'
 import * as grillModule from '../src/grill/index.ts'
@@ -39,12 +43,25 @@ function makeAgent(session: Session) {
   }
 }
 
+/** Create a live session from array data (the host `ctx.sessions.create` was removed). */
+function createLiveSession(ctx: Context, id: SessionId): Session {
+  const data = new ArraySessionData(checkSessionLog(id, undefined, undefined, undefined, 'snapshot'))
+  const session = ctx.sessions.prepare(data, { mode: 'create' })
+  ctx.effect(function* () {
+    yield ctx.sessions.enter(session)
+    ctx.sessions.announce(session)
+  }, 'test: createLiveSession')
+  return session
+}
+
 /** Mount the grill row over real skill/tool registries and return its fiber. */
 async function mountGrill(): Promise<{ ctx: Context; fiber: Fiber }> {
   const ctx = new Context()
+  await ctx.plugin(SessionProjectionRegistry)
   await ctx.plugin(SystemPrompt)
   await ctx.plugin(SkillRegistry)
   await ctx.plugin(ToolRuntime)
+  await ctx.plugin(NativeToolRegistry)
   const fiber = await ctx.plugin(grillModule)
   return { ctx, fiber }
 }
@@ -53,9 +70,10 @@ async function mountGrill(): Promise<{ ctx: Context; fiber: Fiber }> {
 async function mountGuard(): Promise<{ ctx: Context; session: Session; fiber: Fiber }> {
   const ctx = new Context()
   await ctx.plugin(SessionStore)
-  const session = ctx.sessions.create(SessionId('dsh-doublecheck-lifecycle'))
+  const session = createLiveSession(ctx, SessionId('dsh-doublecheck-lifecycle'))
   ctx.provide('systemPrompt', { tools: () => () => undefined, section: () => () => undefined } as never)
   await ctx.plugin(ToolRuntime)
+  await ctx.plugin(NativeToolRegistry)
   await ctx.plugin(CommandRuntime)
   const fiber = await ctx.plugin(guardModule)
   return { ctx, session, fiber }
@@ -175,6 +193,7 @@ describe('invariant companion disposal', () => {
       await ctx.plugin(SessionStore)
       ctx.provide('systemPrompt', { tools: () => () => undefined, section: () => () => undefined } as never)
       await ctx.plugin(ToolRuntime)
+      await ctx.plugin(NativeToolRegistry)
       await ctx.plugin(CommandRuntime)
       ctx.provide('invariants', registry as never)
       const fiber = await ctx.plugin(guardModule)

@@ -11,7 +11,7 @@
 
 DeepSeek Harness के लिए डिलीवरी क्वालिटी गेट: दो प्लगइन पंक्तियाँ उसी दोबारा चलाए जा सकने वाले सेशन लॉग को देखती हैं और grill → design → red → green → review → verify अनुशासन-चक्र को कमांड, टूल और एक ऐसे फ़ैसले में बदल देती हैं जो रिपोर्ट में दर्ज होता है।
 
-अंतिम सत्यापन: DeepSeek Harness `dsh-v0.2.3-alpha.1` (2026-11-22).
+अंतिम सत्यापन: DeepSeek Harness `dsh-v0.2.3-alpha.4` (2026-12-05).
 
 [इंस्टॉल करें](#तीन-चरणों-में-शुरुआत) · [कॉन्फ़िगरेशन](#कॉन्फ़िगरेशन) · [FAQ](#faq) · [简体中文](README.md) · [English](README.en.md) · [Español](README.es.md) · [Português](README.pt.md) · [हिन्दी](README.hi.md)
 
@@ -52,7 +52,6 @@ dsh plugin --profile <name> add dsh-doublecheck
 ![dsh-doublecheck का असली टर्मिनल रन](https://raw.githubusercontent.com/PerryLink/dsh-doublecheck/main/docs/assets/dsh-doublecheck-demo.gif)
 
 *इस रिपॉज़िटरी में दर्ज असली रन का एनिमेटेड रीप्ले।*
-
 
 ## तीन चरणों में शुरुआत
 
@@ -434,7 +433,7 @@ CLI सिर्फ़ पहले से तय `GateState` को सीर�
 
 | सतह | स्थिति |
 |---|---|
-| Harness | DeepSeek Harness `dsh-v0.2.2-rc.4` (2026-11-18 को अनुकूलित): `engines.dsh` में `>=0.2.2-0 <0.3.0` जुड़ता है (हर पुरानी लाइन स्वीकार्य रहती है); गेट और प्रोजेक्शन पथ rc.1 टेस्ट सूट से ढके हैं। |
+| Harness | DeepSeek Harness `dsh-v0.2.3-alpha.4` (2026-12-05 को अनुकूलित): `Session` अब `@deepseek-ai/dsh-session-store` से आता है और append जाँच `ArraySessionData` + `Session.fromData` से बनती है; `engines.dsh` में `>=0.2.3-0 <0.3.0-0` जुड़ता है और पहले की सभी रेंज घोषित रहती हैं। |
 | Node | `^22.19.0 \|\| >=24.9.0` |
 | प्लेटफ़ॉर्म | सभी (शुद्ध होस्ट; कोई नेटिव कोड नहीं, अपना कोई सीधा नेटवर्क अनुरोध नहीं) |
 | मॉडल | कोई भी (गार्ड स्वयं कभी मॉडल नहीं बुलाता; समीक्षक और रिव्यूअर चरण होस्ट subagent के रूप में चलते हैं) |

@@ -31,7 +31,7 @@ export type GuardGate = 'grill' | 'tdd' | 'delivery' | 'gate'
 /** Policy outcome of one guard reaction. */
 export type GuardVerdict = 'reminded' | 'held' | 'denied' | 'green-pending' | 'report-expected' | 'gate-red'
 
-declare module '@deepseek-ai/dsh-session' {
+declare module '@deepseek-ai/dsh-session/types' {
   interface SessionEventMap {
     /**
      * The per-session master switch written by `/doublecheck on|off`: when

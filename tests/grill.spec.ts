@@ -2,10 +2,11 @@ import { describe, expect, it } from 'vitest'
 import { Context, Service } from '@deepseek-ai/cordis'
 import { CallId } from './call-id.ts'
 import SkillRegistry from '@deepseek-ai/dsh-skill'
+import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
 import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
 import ToolRuntime from '@deepseek-ai/dsh-tools'
 import type { ToolRunContext } from '@deepseek-ai/dsh-tools'
-import * as NativeToolExecutor from '@deepseek-ai/dsh-tool-executor-native'
+import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
 import { WorkflowRunId } from '@deepseek-ai/dsh-workflow'
 import type { WorkflowStartRequest } from '@deepseek-ai/dsh-workflow'
 import * as grillModule from '../src/grill/index.ts'
@@ -32,11 +33,12 @@ interface SetupOptions {
 
 async function setup(options: SetupOptions = {}, configOverrides: Partial<grillModule.Config> = {}) {
   const ctx = new Context()
+  await ctx.plugin(SessionProjectionRegistry)
   await ctx.plugin(SystemPrompt)
   await ctx.plugin(SkillRegistry)
   await ctx.plugin(ToolRuntime)
-  // 0.2.2: raw batch execution lives behind a pluggable executor.
-  await ctx.plugin(NativeToolExecutor)
+  // 0.2.3: execution is built into ToolRuntime; the root registry selects the tools.
+  await ctx.plugin(NativeToolRegistry)
   const starts: WorkflowStartRequest[] = []
   const fakeRun = (request: WorkflowStartRequest) => {
     starts.push(request)

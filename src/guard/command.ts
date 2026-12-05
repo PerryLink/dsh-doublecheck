@@ -16,8 +16,10 @@
 
 import { createUserMessage } from '@deepseek-ai/dsh-llm'
 import type { CommandInvocation, CommandResult } from '@deepseek-ai/dsh-commands'
-import { Session, SessionId } from '@deepseek-ai/dsh-session'
-import type { SessionEvent, UserMessage } from '@deepseek-ai/dsh-session'
+import { checkSessionLog, SessionId } from '@deepseek-ai/dsh-session'
+import type { Session, SessionEvent, UserMessage } from '@deepseek-ai/dsh-session'
+import { ArraySessionData } from '@deepseek-ai/dsh-session-data'
+import { Session as StoreSession } from '@deepseek-ai/dsh-session-store'
 import { sessionEvents } from '../session-events.ts'
 import { deriveReportVerdict, foldReportFacts, renderReportMarkdown, type ReportData } from '../domain/report.ts'
 import type { TestRunDetection } from '../domain/evidence.ts'
@@ -33,6 +35,8 @@ import type { Config, Snapshot } from './index.ts'
  * unknown type on restore, and 0.1.2-alpha.2 restores the envelope field
  * for stored-log read compatibility only — its append third argument is a
  * `SurfaceIntent` for surface events, so it still cannot stamp the marker.
+ * 0.2.3 splits the store out of the session package: construct the detached
+ * probe from array data and `Session.fromData` instead of `Session.create`.
  * Writing the durable state event unmarked would
  * make the session log unreadable to first-party readers — so the switch
  * command falls back to in-memory switching on any host where the probe does
@@ -43,7 +47,9 @@ let ignorableCapability: boolean | undefined
 export function hostStampsIgnorable(): boolean {
   if (ignorableCapability === undefined) {
     try {
-      const probe = Session.create(SessionId('doublecheck-append-probe'))
+      const id = SessionId('doublecheck-append-probe')
+      const data = new ArraySessionData(checkSessionLog(id, undefined, undefined, undefined, 'snapshot'))
+      const probe = StoreSession.fromData(data, { mode: 'create' })
       const event = (probe.append as unknown as (
         type: 'doublecheck/state',
         data: { enabled: boolean },

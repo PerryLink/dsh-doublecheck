@@ -15,6 +15,7 @@ import type { SessionEvent } from '@deepseek-ai/dsh-session'
 import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
 import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
 import ToolRuntime from '@deepseek-ai/dsh-tools'
+import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
 import { describe, expect, it } from 'vitest'
 import * as guardModule from '../src/guard/index.ts'
 import type { DoublecheckProjectionState } from '../src/domain/projection.ts'
@@ -94,11 +95,14 @@ function projectionOnlyConfig(overrides: Partial<guardModule.Config> = {}): guar
 /** Mount a bare context with the services the guard row needs. */
 async function mountContext(): Promise<{ ctx: Context; projections: FakeProjections }> {
   const ctx = new Context()
+  await ctx.plugin(FakeProjections)
   await ctx.plugin(SystemPrompt)
   await ctx.plugin(ToolRuntime)
+  await ctx.plugin(NativeToolRegistry)
   await ctx.plugin(FakeCommands)
-  await ctx.plugin(FakeProjections)
   const projections = ctx.get('sessionProjections') as FakeProjections
+  // 0.2.3 SystemPrompt registers its own projection; keep only the guard's rows here.
+  projections.registrations.length = 0
   return { ctx, projections }
 }
 
@@ -183,10 +187,11 @@ describe('doublecheck projection registration lifecycle', () => {
 describe('doublecheck projection against the real 0.2.2 registry', () => {
   it('awaits the asynchronous handle and releases the key on dispose', async () => {
     const ctx = new Context()
+    await ctx.plugin(SessionProjectionRegistry)
     await ctx.plugin(SystemPrompt)
     await ctx.plugin(ToolRuntime)
+    await ctx.plugin(NativeToolRegistry)
     await ctx.plugin(FakeCommands)
-    await ctx.plugin(SessionProjectionRegistry)
     const projections = ctx.get('sessionProjections') as SessionProjectionRegistry
 
     const fiber = await ctx.plugin(guardModule, projectionOnlyConfig())
