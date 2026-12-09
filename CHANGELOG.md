@@ -9,6 +9,10 @@
 
 - **Load on DSH 0.2.2 again.** `@deepseek-ai/dsh-session-data` and `@deepseek-ai/dsh-session-store` are first published in `0.2.3-alpha.4`, but `engines.dsh` still admitted the `0.2.2` line, and the top-level imports added in 0.9.38 made the plugin fail at load with `ERR_MODULE_NOT_FOUND`. The append-capability probe now imports both modules lazily; a missing module settles the probe as `false` (the process-local switch), which is the same answer the probe already gives on hosts whose append surface ignores `ignorable`. `engines.dsh` now declares the actual supported band `>=0.2.0-0 <0.3.0-0` (the old `<0.4.0-0` also admitted the incompatible 0.3 line), and the `dshWorkshop.compatibility.dshVersions` timeline records `0.2.2-rc.5`. Fixes #24.
 
+### Changed
+
+- **Systemic release hygiene.** `engines.dsh` is now the single tested range `>=0.2.2-0 <0.3.0` — only the two host lines this repository actually installs and exercises (`0.2.2-rc.5`, npm latest, and `0.2.3-alpha.4`, npm alpha); `0.2.0`/`0.2.1` were never tested and are no longer admitted. `engines.node` follows the host: `^24.22.3 || >=26.13.1`, and every CI workflow runs Node 24. `ci.yml`'s smoke job now matrix-tests both host lines (it tested only `0.2.3-alpha.4`), and `release.yml` gains `workflow_dispatch` (guarded to tag refs) as the fallback for tags created by the API. Added `scripts/check-version-sync.mjs` (`check:version`, wired into `check`) and `scripts/check-published.mjs` (`check:published`); the five READMEs, `docs/compatibility.md` and `package.json` now agree on the version and the engine ranges. Peer `@deepseek-ai/dsh-*` ranges are intentionally left as-is (the host only gates on `engines.dsh`); `dsh.capabilities` is unchanged.
+
 ## [0.9.38] - 2026-12-05
 
 - Compatibility: declare DeepSeek Harness 0.2.3-alpha.4 support (>=0.2.3-0 <0.3.0-0 in engines.dsh and every @deepseek-ai/dsh-* peer range) and refresh README verification stamps.

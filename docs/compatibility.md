@@ -5,8 +5,8 @@ This file keeps no separate version matrix of its own.
 
 ## Host (`@deepseek-ai/dsh`) and Node
 
-- `engines.dsh`: `>=0.2.0-0 <0.3.0-0`
-- `engines.node`: `^22.19.0 || >=24.9.0`
+- `engines.dsh`: `>=0.2.2-0 <0.3.0`
+- `engines.node`: `^24.22.3 || >=26.13.1`
 - `peerDependencies` for DSH packages (grouped by identical range):
   - `>=0.1.6-0 <0.2.0 || >=0.2.0-0 <0.3.0 || >=0.2.1-0 <0.3.0 || >=0.2.2-0 <0.3.0 || >=0.2.3-0 <0.3.0-0` — `@deepseek-ai/dsh-agent`, `@deepseek-ai/dsh-commands`, `@deepseek-ai/dsh-llm`, `@deepseek-ai/dsh-session`, `@deepseek-ai/dsh-session-projection`, `@deepseek-ai/dsh-skill`, `@deepseek-ai/dsh-tools`
   - `>=0.2.3-0 <0.3.0-0` — `@deepseek-ai/dsh-session-data`, `@deepseek-ai/dsh-session-store`
@@ -32,6 +32,9 @@ This file keeps no separate version matrix of its own.
   (2026-12-09): both bundle rows mounted, and a keyless headless run reached
   the expected transport abort with no missing-module or missing-export
   error.
+- CI matrix-tests both declared release lines: `compat.yml`'s profile job
+  installs the packed tarball into scratch profiles on `0.2.2-rc.5` and
+  `0.2.3-alpha.4` (Node 24).
 
 ## Known limitations
 
@@ -42,4 +45,5 @@ This file keeps no separate version matrix of its own.
 - Only the `0.2.2-rc.5` load path was installed and exercised in this pass; no
   other release admitted by the declared range was installed, upgraded or
   downgraded.
-- No CI matrix tests every release admitted by the declared ranges.
+- CI matrix-tests the two declared release lines (`0.2.2-rc.5`,
+  `0.2.3-alpha.4`), not every release the declared ranges admit.

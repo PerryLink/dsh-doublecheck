@@ -30,7 +30,7 @@ jobs:
 
       - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
           cache: pnpm
           cache-dependency-path: pnpm-lock.yaml
       - name: Install
@@ -79,8 +79,8 @@ jobs:
 
       - uses: actions/setup-node@v7
         with:
-          # The 0.2.2/0.2.3 host CLIs declare Node >=24.9 (0.2.3: >=24.22.3);
-          # the plugin's own Node 22 floor stays covered by bare-import.
+          # The 0.2.2/0.2.3 host CLIs declare Node >=24.9 (0.2.3: >=24.22.3),
+          # and this package's own floor is now ^24.22.3, so both jobs use 24.
           node-version: 24
           cache: pnpm
           cache-dependency-path: pnpm-lock.yaml

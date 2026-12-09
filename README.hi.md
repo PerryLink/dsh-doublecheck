@@ -16,10 +16,10 @@ DeepSeek Harness के लिए डिलीवरी क्वालिटी
 [इंस्टॉल करें](#तीन-चरणों-में-शुरुआत) · [कॉन्फ़िगरेशन](#कॉन्फ़िगरेशन) · [FAQ](#faq) · [简体中文](README.md) · [English](README.en.md) · [Español](README.es.md) · [Português](README.pt.md) · [हिन्दी](README.hi.md)
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-3366CC?style=flat-square&labelColor=2B3245)](LICENSE)
-[![DSH](https://img.shields.io/badge/DSH-%E2%89%A50.2.0%20%3C0.3.0-4B67B4?style=flat-square&labelColor=2B3245)](#संगतता)
+[![DSH](https://img.shields.io/badge/DSH-%E2%89%A50.2.2%20%3C0.3.0-4B67B4?style=flat-square&labelColor=2B3245)](#संगतता)
 [![npm](https://img.shields.io/npm/v/dsh-doublecheck?style=flat-square&labelColor=2B3245&color=CB3837)](https://www.npmjs.com/package/dsh-doublecheck)
 [![CI](https://img.shields.io/github/actions/workflow/status/PerryLink/dsh-doublecheck/ci.yml?branch=main&label=CI&style=flat-square&labelColor=2B3245)](https://github.com/PerryLink/dsh-doublecheck/actions/workflows/ci.yml)
-[![Node](https://img.shields.io/badge/node-%5E22.19%20%7C%7C%20%3E%3D24.9-339933?style=flat-square&labelColor=2B3245)](#संगतता)
+[![Node](https://img.shields.io/badge/node-%5E24.22.3%20%7C%7C%20%3E%3D26.13.1-339933?style=flat-square&labelColor=2B3245)](#संगतता)
 
 [![Stars](https://img.shields.io/github/stars/PerryLink/dsh-doublecheck?style=flat-square&labelColor=2B3245)](https://github.com/PerryLink/dsh-doublecheck/stargazers)
 [![npm downloads](https://img.shields.io/npm/dm/dsh-doublecheck?style=flat-square&labelColor=2B3245&color=CB3837)](https://www.npmjs.com/package/dsh-doublecheck)
@@ -411,7 +411,7 @@ CLI सिर्फ़ पहले से तय `GateState` को सीर�
 
 ## अन्य DSH प्लगइनों के साथ इंटरऑपरेबिलिटी
 
-नीचे दिया गया इंटरऑपरेबिलिटी सर्वेक्षण 2026-10-05 को **DSH `0.2.0-rc.2`** पर किया गया था; पैकेज `>=0.2.0-0 <0.3.0-0` का समर्थन घोषित करता है, और वर्तमान लाइन `0.2.3-alpha.4` पर सत्यापित है।
+नीचे दिया गया इंटरऑपरेबिलिटी सर्वेक्षण 2026-10-05 को **DSH `0.2.0-rc.2`** पर किया गया था; पैकेज `>=0.2.2-0 <0.3.0` का समर्थन घोषित करता है, और वर्तमान लाइन `0.2.3-alpha.4` पर सत्यापित है।
 
 यह प्लगइन अन्य प्लगइनों में **दख़ल नहीं देता**, उन व्यापक रूप से इंस्टॉल हाई-स्टार प्लगइनों में भी नहीं:
 
@@ -433,8 +433,8 @@ CLI सिर्फ़ पहले से तय `GateState` को सीर�
 
 | सतह | स्थिति |
 |---|---|
-| Harness | DeepSeek Harness `>=0.2.0-0 <0.3.0-0` (`0.2.3-alpha.4` पर सत्यापित, 2026-12-05)। `0.2.2` लाइन भी लोड होती है: 0.2.3 में पहली बार प्रकाशित दोनों सेशन पैकेज append-क्षमता जाँच के अंदर आलसी रूप से आयात होते हैं, और मॉड्यूल न मिलने पर जाँच `false` लौटाती है (प्रोसेस-लोकल स्विच), जिससे प्लगइन लोड विफल नहीं होता। 0.2.3 पर `Session` `@deepseek-ai/dsh-session-store` से आता है और जाँच `ArraySessionData` + `Session.fromData` से बनती है। |
-| Node | `^22.19.0 \|\| >=24.9.0` |
+| Harness | DeepSeek Harness `>=0.2.2-0 <0.3.0` (`0.2.3-alpha.4` पर सत्यापित, 2026-12-05)। `0.2.2` लाइन भी लोड होती है: 0.2.3 में पहली बार प्रकाशित दोनों सेशन पैकेज append-क्षमता जाँच के अंदर आलसी रूप से आयात होते हैं, और मॉड्यूल न मिलने पर जाँच `false` लौटाती है (प्रोसेस-लोकल स्विच), जिससे प्लगइन लोड विफल नहीं होता। 0.2.3 पर `Session` `@deepseek-ai/dsh-session-store` से आता है और जाँच `ArraySessionData` + `Session.fromData` से बनती है। |
+| Node | `^24.22.3 \|\| >=26.13.1` |
 | प्लेटफ़ॉर्म | सभी (शुद्ध होस्ट; कोई नेटिव कोड नहीं, अपना कोई सीधा नेटवर्क अनुरोध नहीं) |
 | मॉडल | कोई भी (गार्ड स्वयं कभी मॉडल नहीं बुलाता; समीक्षक और रिव्यूअर चरण होस्ट subagent के रूप में चलते हैं) |
 
@@ -451,7 +451,7 @@ CLI सिर्फ़ पहले से तय `GateState` को सीर�
 ## डेवलपमेंट
 
 ```sh
-pnpm install             # node ^22.19 || >=24
+pnpm install             # node ^24.22.3 || >=26.13.1
 pnpm run build           # tsc --noEmitOnError (lib/ जान-बूझकर कमिट है)
 pnpm run prepare         # tsc --noEmitOnError (git इंस्टॉल चैनल)
 pnpm run prepublishOnly  # build + पूरा टेस्ट सूट

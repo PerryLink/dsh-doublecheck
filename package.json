@@ -60,7 +60,7 @@
   ],
   "scripts": {
     "coverage": "vitest run --coverage",
-    "check": "pnpm run lint && pnpm run typecheck && pnpm test && pnpm run check:readmes && pnpm run verify:self-contained && pnpm run check:lockfile && pnpm run typecheck:ci && pnpm run verify:skills && pnpm run build && pnpm run pack:check && pnpm run test:coverage && pnpm run verify:artifacts",
+    "check": "pnpm run lint && pnpm run check:version && pnpm run typecheck && pnpm test && pnpm run check:readmes && pnpm run verify:self-contained && pnpm run check:lockfile && pnpm run typecheck:ci && pnpm run verify:skills && pnpm run build && pnpm run pack:check && pnpm run test:coverage && pnpm run verify:artifacts",
     "build": "tsc --noEmitOnError && node scripts/fix-dts.mjs",
     "prepare": "tsc --noEmitOnError && node scripts/fix-dts.mjs",
     "prepublishOnly": "pnpm run typecheck:ci && tsc --noEmitOnError && node scripts/fix-dts.mjs && pnpm run test",
@@ -72,6 +72,8 @@
     "verify:skills": "node scripts/verify-skills.mjs",
     "check:lockfile": "node scripts/check-lockfile-drift.mjs",
     "check:readmes": "node scripts/check-readme-sync.mjs",
+    "check:version": "node scripts/check-version-sync.mjs",
+    "check:published": "node scripts/check-published.mjs",
     "verify:self-contained": "node scripts/verify-self-contained.mjs",
     "verify:artifacts": "node scripts/verify-artifacts.mjs",
     "pack:check": "pnpm run build && pnpm pack"
@@ -90,8 +92,8 @@
   "author": "PerryLink",
   "license": "Apache-2.0",
   "engines": {
-    "node": "^22.19.0 || >=24.9.0",
-    "dsh": ">=0.2.0-0 <0.3.0-0"
+    "node": "^24.22.3 || >=26.13.1",
+    "dsh": ">=0.2.2-0 <0.3.0"
   },
   "dsh": {
     "manifestVersion": 1,
