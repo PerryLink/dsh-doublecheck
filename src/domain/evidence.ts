@@ -63,7 +63,26 @@ const SANDBOX_DENIAL = /\[sandbox: [^\]]*denied under [^\]]* mode\]/
 
 const TIMED_OUT = /\[timed out after \d+ms\]/
 const KILLED_BY_SIGNAL = /\[killed by signal: [^\]]+\]/
-const EXIT_CODE = /\[exit code: (\d+)\]/m
+
+/**
+ * A run that never settled: the human stopped it (`[stopped: reason]`), or
+ * the host moved the still-running foreground call to a background job
+ * (`[still running after Nms; moved to background job ID]`, plus the bare
+ * `[promoted …]` spelling). Neither carries an exit status, so neither is a
+ * test result — classifying them as green would report a half-run suite as
+ * passing. The echoed spellings are matched anywhere in the text on purpose:
+ * an output line that happens to quote one is undecidable rather than green.
+ */
+const STOPPED_OR_PROMOTED = /\[stopped: [^\]]*\]|\[still running after \d+ms; moved to background job [^\]]*\]|\[promoted\b[^\]]*\]/
+
+/**
+ * The host appends the exit marker as the final line of a settled run
+ * (`parseExitStatus` anchors `$` there) and only appends it on a non-zero
+ * exit. The marker is therefore matched at the end of the text, not as the
+ * first line that looks like one: a test that prints `[exit code: 0]` in its
+ * own output must not overrule the host's trailing `[exit code: 1]`.
+ */
+const EXIT_CODE = /\[exit code: (\d+)\]$/
 
 /**
  * Compile the detection knobs, rejecting invalid regexes at load time.
@@ -210,6 +229,14 @@ export function isTestFilePath(path: string, detection: TestRunDetection): boole
 
 /**
  * Classify the durable result of one test run from its model-facing text.
+ *
+ * Three-way on purpose: `pass` when the host appended `[exit code: 0]` as the
+ * final line (or when a finished run carries no failure marker at all),
+ * `fail` for a timeout, a signal kill, or a final non-zero exit, and
+ * `undefined` when the run proves nothing — an infrastructure error, a
+ * sandbox denial, a background acknowledgement, or a run the human stopped /
+ * the host promoted to a background job.
+ *
  * @param text - the joined text blocks of the rendered result.
  * @param isError - whether the tool call failed at the infrastructure level.
  * @returns red/green evidence, or `undefined` when the run proves nothing.
@@ -218,10 +245,17 @@ export function testOutcome(text: string, isError: boolean): TestOutcome | undef
   if (isError) return undefined
   if (BACKGROUND_ACK.test(text)) return undefined
   if (SANDBOX_DENIAL.test(text)) return undefined
+  // A stop or a background promotion is not a settled run: no outcome. This
+  // precedes the interruption markers because a human stop appends both
+  // `[stopped: …]` and the `[killed by signal: …]` that ended the process
+  // (the host's renderer pushes both); the stop is the honest explanation.
+  if (STOPPED_OR_PROMOTED.test(text)) return undefined
   if (TIMED_OUT.test(text) || KILLED_BY_SIGNAL.test(text)) return 'fail'
-  const exit = EXIT_CODE.exec(text)
+  // Trailing whitespace (a final newline, a CRLF) is not marker text.
+  const exit = EXIT_CODE.exec(text.replace(/\s+$/u, ''))
   if (exit !== null) return exit[1] === '0' ? 'pass' : 'fail'
-  // A finished shell run with no failure markers settled with exit code 0.
+  // The host appends a failure marker only when the run failed, so a finished
+  // run whose tail carries none settled with exit code 0 (body text is output).
   return 'pass'
 }
 

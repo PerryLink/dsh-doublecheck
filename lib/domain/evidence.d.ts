@@ -124,6 +124,14 @@ export declare function mutationTargetPath(name: string, args: Record<string, un
 export declare function isTestFilePath(path: string, detection: TestRunDetection): boolean;
 /**
  * Classify the durable result of one test run from its model-facing text.
+ *
+ * Three-way on purpose: `pass` when the host appended `[exit code: 0]` as the
+ * final line (or when a finished run carries no failure marker at all),
+ * `fail` for a timeout, a signal kill, or a final non-zero exit, and
+ * `undefined` when the run proves nothing — an infrastructure error, a
+ * sandbox denial, a background acknowledgement, or a run the human stopped /
+ * the host promoted to a background job.
+ *
  * @param text - the joined text blocks of the rendered result.
  * @param isError - whether the tool call failed at the infrastructure level.
  * @returns red/green evidence, or `undefined` when the run proves nothing.

@@ -101,7 +101,7 @@ dsh plugin --profile <name> add dsh-doublecheck
 - **अनुशासन गार्ड (`doublecheck-guard`)** — grill गेट, लाल/हरा सबूत गेट, विरोधी समीक्षा, `/doublecheck` और `/gate` कमांड, लाइव `gate` सेटिंग्स कार्ड, और चार-चरणीय डिलीवरी गेट — `remind` / `warn` / `block` तीव्रता पर।
 - **सबूत लॉग से आता है, स्व-रिपोर्ट से नहीं** — हर इंजेक्ट किया गया रिमाइंडर, समीक्षा और गेट सूचना मानक चैनल से होकर सेशन लॉग में पहुँचती है; टिकाऊ तथ्य `doublecheck/state`, `doublecheck/gate` या टूल परिणामों से चलते हैं। रीप्ले ही स्टेट है, इसलिए रिज़्यूम या फ़ोर्क के बाद `/gate run` वही परिणाम देता है।
 - **एक जाँच फेल, एक लाल बत्ती** — spec गायब, नवीनतम रन हरा नहीं, कवरेज सीमा से नीचे, कोई एडिट spec के किसी आयाम से जुड़ा नहीं, या blocker/major निष्कर्ष — हर एक रीवर्क सुझाव के साथ लाल बत्ती बनता है; चेतावनियाँ और छूटे हुए चरण कभी फ़ैसला नहीं पलटते।
-- **ऑडिट-सुरक्षित** — गेट और डिलीवरी रिपोर्टें सिर्फ़ गिनती, id और फ़ैसले दर्ज करती हैं, फ़ाइल सामग्री या सेशन टेक्स्ट नहीं; मॉडल के बनाए निष्कर्ष टेक्स्ट स्टोर या दिखाने से पहले सीक्रेट-रेडैक्टर से गुज़रते हैं।
+- **ऑडिट-सुरक्षित** — `gate-report.md` और `gate-report.json` सिर्फ़ गिनती, id, गंभीरता और फ़ैसले दर्ज करती हैं: समीक्षक के निष्कर्ष टेक्स्ट, सेशन टेक्स्ट और फ़ाइल सामग्री उनमें कभी नहीं जाते। समीक्षक के मूल निष्कर्ष रिपोर्ट में नहीं, सेशन में ही रहते हैं और स्टोर होने से पहले सीक्रेट-रेडैक्टर से गुज़रते हैं; `doublecheck-report.md` सेशन-उन्मुख डिलीवरी सारांश है, उसे सेशन में ही रखें।
 
 चक्र एक ही पंक्ति है: grill → design → red → green → review → verify. हर चरण दोबारा चलाने योग्य सबूत छोड़ता है, और छह ज़रूरत-आयाम, सहमति गेट तथा संरचित spec सेशन और वर्कस्पेस दोनों में दर्ज होते हैं।
 
@@ -238,20 +238,20 @@ Unknown /doublecheck argument "maybe". Usage: /doublecheck status|report|on|off
 - [✔] **failing cases after green** — 0 failing run(s) after green (allowed: 0)
 - [✖] **coverage evidence** — 61% coverage below the 80% minimum — rework: raise coverage above the configured minimum
 
-## 3. Implementation consistency — WARN
-- [⚠] **[minor] src/telemetry.ts touched without a requirement** — [minor] the edit adds a metric no spec dimension covers
+## 3. Implementation consistency — FAIL
+- [✖] **requirement mapping objection** — [major] reviewer finding 1 of 1 — rework: map the change to a committed spec dimension, then re-run /gate run
 
 ## 4. Review conclusion — PASS
 - [✔] **dsh-auto-review conclusion** — 3 call(s) approved by dsh-auto-review (latest risk: low)
 
 ## Red items
 1. **tests/coverage** — 61% coverage below the 80% minimum — *rework: raise coverage above the configured minimum*
-2. **consistency/finding-1** — [minor] the edit adds a metric no spec dimension covers — *rework: src/telemetry.ts touched without a requirement*
+2. **consistency/finding-1** — [major] reviewer finding 1 of 1 — *rework: map the change to a committed spec dimension, then re-run /gate run*
 
 ## Audit
 - review engine: dsh-auto-review
 - generated at: 2026-08-14T12:00:00.000Z
-- counts, ids, and verdicts only: no file contents or session text are embedded, and recognized secrets are redacted.
+- counts, ids, severities, and verdicts only: reviewer finding texts, session text, and file contents are never embedded in this report.
 ````
 
 ### CI आउटपुट
@@ -357,7 +357,7 @@ CLI सिर्फ़ पहले से तय `GateState` को सीर�
 <details>
 <summary>डेटा कहाँ रहता है? क्या रिपोर्ट मेरी फ़ाइलों की सामग्री बाहर ले जा सकती है?</summary>
 
-टिकाऊ तथ्य दो सेशन घटनाएँ हैं, `doublecheck/state` (टिकाऊ स्विच) और `doublecheck/gate` (तय गेट स्थिति), साथ में चार वर्कस्पेस फ़ाइलें: `doublecheck-spec.md`, `doublecheck-report.md`, `gate-report.md`, `gate-report.json` (पथ कॉन्फ़िगर करने योग्य)। गेट और डिलीवरी रिपोर्टें सिर्फ़ गिनती, id और फ़ैसले दर्ज करती हैं: फ़ाइल सामग्री नहीं और सेशन टेक्स्ट नहीं, और मॉडल के बनाए निष्कर्ष टेक्स्ट स्टोर या दिखाने से पहले सीक्रेट-रेडैक्टर से गुज़रते हैं। सेशन वर्कस्पेस के बाहर कुछ भी नहीं छुआ जाता।
+टिकाऊ तथ्य दो सेशन घटनाएँ हैं, `doublecheck/state` (टिकाऊ स्विच) और `doublecheck/gate` (तय गेट स्थिति), साथ में चार वर्कस्पेस फ़ाइलें: `doublecheck-spec.md`, `doublecheck-report.md`, `gate-report.md`, `gate-report.json` (पथ कॉन्फ़िगर करने योग्य)। **`gate-report.md` और `gate-report.json` सिर्फ़ गिनती, id, गंभीरता और फ़ैसले दर्ज करती हैं**: समीक्षक के निष्कर्ष टेक्स्ट, सेशन टेक्स्ट और फ़ाइल सामग्री कभी नहीं जोड़े जाते। समीक्षक के मूल निष्कर्ष सेशन में रहते हैं और स्टोर होने से पहले सीक्रेट-रेडैक्टर से गुज़रते हैं; `/gate status` पैनल उन्हें टिकाऊ गेट रिकॉर्ड से दिखाता है (जिन होस्ट लाइनों पर वह रिकॉर्ड टिकाऊ नहीं हो सकता, वहाँ «ज्ञात सीमाएँ» देखें)। `doublecheck-report.md` सेशन-उन्मुख डिलीवरी सारांश है और तय किए गए spec तथा टेस्ट कमांड उद्धृत करता है, इसलिए उसे सेशन सामग्री मानें, सार्वजनिक कलाकृति नहीं। सेशन वर्कस्पेस के बाहर कुछ भी नहीं छुआ जाता।
 
 </details>
 
@@ -386,7 +386,7 @@ CLI सिर्फ़ पहले से तय `GateState` को सीर�
 
 - **मॉडल को दिखने वाला ⟺ लॉग में दर्ज।** हर इंजेक्ट किया गया रिमाइंडर, समीक्षा और गेट सूचना मानक चैनल से होकर सेशन लॉग में पहुँचती है; टिकाऊ spec/state/gate तथ्य टूल परिणामों या `SessionEventMap` सदस्यों से चलते हैं।
 - **फेल क्लोज़्ड / ज़ोर से विफल।** गार्ड और गेट की config `apply` में जाँची जाती है (असर्शन त्रुटि फेंकते हैं); जो रिव्यूअर या adversary सीम नहीं चल सकती वह नक़ली फ़ैसले के बजाय ईमानदार «unavailable»/छोड़ा गया सूचना बनकर रहती है।
-- **ऑडिट-सुरक्षित रिपोर्टें।** गेट और डिलीवरी रिपोर्टें सिर्फ़ गिनती, id और फ़ैसले दर्ज करती हैं — फ़ाइल सामग्री या सेशन टेक्स्ट नहीं — और मॉडल के बनाए निष्कर्ष टेक्स्ट स्टोर या दिखाने से पहले सीक्रेट-रेडैक्टर से गुज़रते हैं।
+- **ऑडिट-सुरक्षित रिपोर्टें।** `gate-report.md` और `gate-report.json` सिर्फ़ गिनती, id, गंभीरता और फ़ैसले दर्ज करती हैं — समीक्षक के निष्कर्ष टेक्स्ट, सेशन टेक्स्ट और फ़ाइल सामग्री कभी नहीं जोड़े जाते; मूल निष्कर्ष रिपोर्ट के बजाय सेशन से चलते हैं और स्टोर होने से पहले सीक्रेट-रेडैक्टर से गुज़रते हैं। `doublecheck-report.md` सेशन-उन्मुख डिलीवरी सारांश है और spec तथा कमांड उद्धृत करता है।
 - **अपना कोई नेटवर्क नहीं।** प्लगइन सीधे नेटवर्क अनुरोध नहीं करता; समीक्षक और रिव्यूअर subagent होस्ट की subagent सीम से चलते हैं।
 - **dsh-auto-review पर कमज़ोर निर्भरता।** उसे कभी import नहीं किया जाता, कभी अनिवार्य नहीं बनाया जाता; गेट उसके टिकाऊ फ़ैसला-रिकॉर्ड मोड़ता है और स्थानीय रिव्यूअर पर उतर आता है, और कभी अप्रूवल अनुरोध नहीं गढ़ता।
 
@@ -395,7 +395,7 @@ CLI सिर्फ़ पहले से तय `GateState` को सीर�
 - **पढ़ता है**: सेशन लॉग (`tool/call` / `tool/result` / `tool/ptc-dispatch`, इंजेक्ट किए `user/message` स्रोत और बाहरी `autoReview/*` फ़ैसला-रिकॉर्ड) सिर्फ़ प्रोसेस के अंदर; वैकल्पिक प्लान-मोड सेवा स्थिति। V3 नाम-बदलाव से पहले के होस्ट PTC उप-डिस्पैच पर पुराना लेबल `tool/code-dispatch` लगाते हैं; दोनों लेबल एक जैसा ही मोड़ते हैं। इंजेक्ट की गई सूचनाएँ इस पैकेज का अपना `dsh-doublecheck` संदेश-स्रोत kind लेकर आती हैं; उस kind से पहले दर्ज लॉग `plugin:dsh-doublecheck` (होस्ट के V3→V4 माइग्रेशन द्वारा प्रकाशित catch-all रैपर पर) या प्रकाशित `plugin` रैपर के रूप में आते हैं, और तीनों रूप एक जैसा मोड़ते हैं।
 - **लिखता है**: सेशन वर्कस्पेस में `doublecheck-spec.md`, `doublecheck-report.md`, `gate-report.md` और `gate-report.json` (पथ कॉन्फ़िगर करने योग्य) `ctx.fs` सीम से; टिकाऊ `doublecheck/state` और `doublecheck/gate` सेशन घटनाएँ।
 - **मॉडल कॉल**: गेट के संगति और स्थानीय-समीक्षा चरण (प्रति `/gate run` एक-एक subagent), वैकल्पिक विरोधी समीक्षा और `doublecheck_report` का सत्यापन वर्कफ़्लो subagent चलाते हैं; इसके अलावा कोई मॉडल या नेटवर्क कॉल नहीं।
-- **कभी नहीं छुआ जाता**: क्रेडेंशियल, एनवायरनमेंट वेरिएबल या सेशन वर्कस्पेस के बाहर कोई फ़ाइल। workshop मैनिफ़ेस्ट सिर्फ़ `filesystem:read` और `filesystem:write` घोषित करता है। गेट रिपोर्टें सिर्फ़ गिनती, id और फ़ैसले ले जाती हैं; समीक्षा टेक्स्ट में पहचाने गए सीक्रेट स्टोर या दिखाने से पहले रेडैक्ट होते हैं।
+- **कभी नहीं छुआ जाता**: क्रेडेंशियल, एनवायरनमेंट वेरिएबल या सेशन वर्कस्पेस के बाहर कोई फ़ाइल। workshop मैनिफ़ेस्ट सिर्फ़ `filesystem:read` और `filesystem:write` घोषित करता है। गेट रिपोर्टें सिर्फ़ गिनती, id, गंभीरता और फ़ैसले ले जाती हैं; समीक्षक के मूल निष्कर्ष रिपोर्ट के बजाय सेशन में रहते हैं, जहाँ पहचाने गए सीक्रेट स्टोर होने से पहले रेडैक्ट होते हैं।
 
 ## ज्ञात सीमाएँ
 

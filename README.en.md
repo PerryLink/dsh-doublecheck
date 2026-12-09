@@ -99,7 +99,7 @@ Every checkpoint in `dsh-doublecheck` takes its evidence from the session log, n
 - **Discipline guard (`doublecheck-guard`)** — the grill gate, the red/green evidence gates, the adversary review, the `/doublecheck` and `/gate` commands, the live `gate` settings card, and the four-phase delivery gate, at `remind` / `warn` / `block` intensity.
 - **Evidence from the log, not from self-reports** — every injected reminder, review, and gate notice rides the standard channels into the session log; durable facts ride `doublecheck/state`, `doublecheck/gate`, or tool results. Replay is the state, so a resumed or forked session re-derives the same `/gate run` result.
 - **One failed check, one red light** — a missing spec, a latest run that is not green, coverage below the threshold, an edit unmapped to any spec dimension, or a blocker/major finding each becomes a red light with a rework suggestion; warnings and skips never flip the verdict.
-- **Audit-safe** — gate and delivery reports record counts, ids, and verdicts only, with no file contents or session text; model-produced finding texts pass a secret redactor before storage or display.
+- **Audit-safe** — `gate-report.md` and `gate-report.json` record counts, ids, severities, and verdicts only: reviewer finding texts, session text, and file contents never enter them. The reviewer's raw findings stay in the session rather than the report and pass a secret redactor before storage; the `doublecheck-report.md` delivery summary is session-facing, so keep it in the session.
 
 The loop is one line: grill → design → red → green → review → verify. Each step leaves replayable evidence, while the six requirement dimensions, the consensus gate, and the structured spec land in both the session and the workspace.
 
@@ -240,20 +240,20 @@ Unknown /doublecheck argument "maybe". Usage: /doublecheck status|report|on|off
 - [✔] **failing cases after green** — 0 failing run(s) after green (allowed: 0)
 - [✖] **coverage evidence** — 61% coverage below the 80% minimum — rework: raise coverage above the configured minimum
 
-## 3. Implementation consistency — WARN
-- [⚠] **[minor] src/telemetry.ts touched without a requirement** — [minor] the edit adds a metric no spec dimension covers
+## 3. Implementation consistency — FAIL
+- [✖] **requirement mapping objection** — [major] reviewer finding 1 of 1 — rework: map the change to a committed spec dimension, then re-run /gate run
 
 ## 4. Review conclusion — PASS
 - [✔] **dsh-auto-review conclusion** — 3 call(s) approved by dsh-auto-review (latest risk: low)
 
 ## Red items
 1. **tests/coverage** — 61% coverage below the 80% minimum — *rework: raise coverage above the configured minimum*
-2. **consistency/finding-1** — [minor] the edit adds a metric no spec dimension covers — *rework: src/telemetry.ts touched without a requirement*
+2. **consistency/finding-1** — [major] reviewer finding 1 of 1 — *rework: map the change to a committed spec dimension, then re-run /gate run*
 
 ## Audit
 - review engine: dsh-auto-review
 - generated at: 2026-08-14T12:00:00.000Z
-- counts, ids, and verdicts only: no file contents or session text are embedded, and recognized secrets are redacted.
+- counts, ids, severities, and verdicts only: reviewer finding texts, session text, and file contents are never embedded in this report.
 ````
 
 ### CI output
@@ -359,7 +359,7 @@ Example override in your profile patch:
 <details>
 <summary>Where does the data live? Can a report leak my file contents?</summary>
 
-Durable facts are two session events, `doublecheck/state` (the durable switch) and `doublecheck/gate` (the settled gate state), plus four workspace files — `doublecheck-spec.md`, `doublecheck-report.md`, `gate-report.md`, `gate-report.json` (paths configurable). Gate and delivery reports record counts, ids, and verdicts only: no file contents and no session text, and model-produced finding texts pass a secret redactor before storage or display. Nothing outside the session workspace is touched.
+Durable facts are two session events, `doublecheck/state` (the durable switch) and `doublecheck/gate` (the settled gate state), plus four workspace files — `doublecheck-spec.md`, `doublecheck-report.md`, `gate-report.md`, `gate-report.json` (paths configurable). **`gate-report.md` and `gate-report.json` record counts, ids, severities, and verdicts only**: reviewer finding texts, session text, and file contents are never embedded. The reviewer's raw findings stay in the session and pass a secret redactor before storage; the `/gate status` panel renders them from the durable gate record (on host lines that cannot persist that record, see Known limitations). `doublecheck-report.md` is the session-facing delivery summary and does quote the committed spec and the test commands, so treat it as session material rather than a public artifact. Nothing outside the session workspace is touched.
 
 </details>
 
@@ -388,7 +388,7 @@ The requirements and test-evidence phases are pure folds with no model cost; the
 
 - **Model-visible ⟺ logged.** Every injected reminder, review, and gate notice rides the standard channels and lands in the session log; the durable spec/state/gate facts ride tool results or `SessionEventMap` members.
 - **Fail closed / fail loud.** Guard and gate config are validated in `apply` (assertions throw); a reviewer or adversary seam that cannot run settles as an honest "unavailable"/skip notice instead of a fake verdict.
-- **Audit-safe reports.** Gate and delivery reports record counts, ids, and verdicts only — no file contents or session text — and model-produced finding texts pass a secret redactor before storage or display.
+- **Audit-safe reports.** `gate-report.md` and `gate-report.json` record counts, ids, severities, and verdicts only — reviewer finding texts, session text, and file contents are never embedded; the raw findings ride the session instead and pass a secret redactor before storage. `doublecheck-report.md` is the session-facing delivery summary and quotes the spec and commands.
 - **No network of its own.** The plugin makes no direct network requests; the critic and reviewer subagents ride the harness subagent seam.
 - **Weak dependency on dsh-auto-review.** It is never imported or hard-required; the gate folds its durable verdict records and degrades to the local reviewer, and never synthesizes approval requests.
 
@@ -397,7 +397,7 @@ The requirements and test-evidence phases are pure folds with no model cost; the
 - **Reads**: the session log (`tool/call` / `tool/result` / `tool/ptc-dispatch`, injected `user/message` sources, and the foreign `autoReview/*` verdict records) in-process only; the optional plan-mode service state. PTC sub-dispatches carry the predecessor `tool/code-dispatch` label on hosts before the V3 rename; both labels fold identically. Injected notices carry the producer-owned `dsh-doublecheck` message-source kind; logs recorded before that kind existed arrive as `plugin:dsh-doublecheck` (the harness's V3→V4 migration on a released catch-all wrapper) or as the released `plugin` wrapper, and all three fold identically.
 - **Writes**: `doublecheck-spec.md`, `doublecheck-report.md`, `gate-report.md`, and `gate-report.json` in the session workspace (paths configurable) through the `ctx.fs` seam; the durable `doublecheck/state` and `doublecheck/gate` session events.
 - **Model calls**: the gate's consistency and local-review phases (one subagent each per `/gate run`), the optional adversary review, and the `doublecheck_report` verification workflow start subagent runs; nothing else calls a model or the network.
-- **Never touched**: credentials, environment variables, or any file outside the session workspace. The workshop manifest declares `filesystem:read` and `filesystem:write` only. Gate reports carry counts, ids, and verdicts only; recognized secrets in reviewer texts are redacted before storage or display.
+- **Never touched**: credentials, environment variables, or any file outside the session workspace. The workshop manifest declares `filesystem:read` and `filesystem:write` only. Gate reports carry counts, ids, severities, and verdicts only; the reviewer's raw findings stay in the session instead of the report, where recognized secrets are redacted before storage.
 
 ## Known limitations
 

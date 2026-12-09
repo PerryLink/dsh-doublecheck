@@ -101,7 +101,7 @@ Cada punto de control de `dsh-doublecheck` toma su evidencia del registro de ses
 - **Guarda de disciplina (`doublecheck-guard`)** — la puerta de grill, las puertas de evidencia rojo/verde, la revisión adversaria, los comandos `/doublecheck` y `/gate`, la tarjeta de ajustes `gate` y la puerta de entrega de cuatro fases, en intensidad `remind` / `warn` / `block`.
 - **La evidencia sale del registro, no de un autoinforme** — cada recordatorio, revisión y aviso de puerta inyectado viaja por los canales estándar hasta el registro de sesión; los hechos durables viajan por `doublecheck/state`, `doublecheck/gate` o resultados de herramientas. La reproducción es el estado, así que una sesión reanudada o bifurcada vuelve a obtener el mismo `/gate run`.
 - **Una comprobación fallida, una luz roja** — falta el spec, la última ejecución no está en verde, la cobertura queda bajo el umbral, una edición no se mapea a ninguna dimensión del spec o aparece un hallazgo blocker/major: todo se vuelve una luz roja con sugerencia de retrabajo; los avisos y los saltos nunca cambian el veredicto.
-- **Informes auditables** — los informes de puerta y de entrega registran solo recuentos, ids y veredictos, sin contenido de archivos ni texto de sesión; los textos de hallazgos producidos por el modelo pasan por un redactor de secretos antes de guardarse o mostrarse.
+- **Informes auditables** — `gate-report.md` y `gate-report.json` registran solo recuentos, ids, severidades y veredictos: los textos de hallazgos del revisor, el texto de sesión y el contenido de archivos nunca entran en ellos. Los hallazgos en bruto del revisor se quedan en la sesión en lugar del informe y pasan por un redactor de secretos antes de guardarse; el resumen de entrega `doublecheck-report.md` es de uso interno de la sesión, mantenlo dentro de la sesión.
 
 El ciclo es una sola línea: grill → design → red → green → review → verify. Cada paso deja evidencia reproducible, mientras que las seis dimensiones del requisito, la puerta de consenso y el spec estructurado quedan en la sesión y en el espacio de trabajo.
 
@@ -238,20 +238,20 @@ Unknown /doublecheck argument "maybe". Usage: /doublecheck status|report|on|off
 - [✔] **failing cases after green** — 0 failing run(s) after green (allowed: 0)
 - [✖] **coverage evidence** — 61% coverage below the 80% minimum — rework: raise coverage above the configured minimum
 
-## 3. Implementation consistency — WARN
-- [⚠] **[minor] src/telemetry.ts touched without a requirement** — [minor] the edit adds a metric no spec dimension covers
+## 3. Implementation consistency — FAIL
+- [✖] **requirement mapping objection** — [major] reviewer finding 1 of 1 — rework: map the change to a committed spec dimension, then re-run /gate run
 
 ## 4. Review conclusion — PASS
 - [✔] **dsh-auto-review conclusion** — 3 call(s) approved by dsh-auto-review (latest risk: low)
 
 ## Red items
 1. **tests/coverage** — 61% coverage below the 80% minimum — *rework: raise coverage above the configured minimum*
-2. **consistency/finding-1** — [minor] the edit adds a metric no spec dimension covers — *rework: src/telemetry.ts touched without a requirement*
+2. **consistency/finding-1** — [major] reviewer finding 1 of 1 — *rework: map the change to a committed spec dimension, then re-run /gate run*
 
 ## Audit
 - review engine: dsh-auto-review
 - generated at: 2026-08-14T12:00:00.000Z
-- counts, ids, and verdicts only: no file contents or session text are embedded, and recognized secrets are redacted.
+- counts, ids, severities, and verdicts only: reviewer finding texts, session text, and file contents are never embedded in this report.
 ````
 
 ### Salida de CI
@@ -357,7 +357,7 @@ Ejemplo de sobreescritura en el patch del perfil:
 <details>
 <summary>¿Dónde viven los datos? ¿Puede un informe filtrar el contenido de mis archivos?</summary>
 
-Los hechos durables son dos eventos de sesión, `doublecheck/state` (el interruptor durable) y `doublecheck/gate` (el estado de puerta fijado), más cuatro archivos del espacio de trabajo: `doublecheck-spec.md`, `doublecheck-report.md`, `gate-report.md`, `gate-report.json` (rutas configurables). Los informes de puerta y de entrega registran solo recuentos, ids y veredictos: sin contenido de archivos y sin texto de sesión, y los textos de hallazgos producidos por el modelo pasan por un redactor de secretos antes de guardarse o mostrarse. Fuera del espacio de trabajo de la sesión no se toca nada.
+Los hechos durables son dos eventos de sesión, `doublecheck/state` (el interruptor durable) y `doublecheck/gate` (el estado de puerta fijado), más cuatro archivos del espacio de trabajo: `doublecheck-spec.md`, `doublecheck-report.md`, `gate-report.md`, `gate-report.json` (rutas configurables). **`gate-report.md` y `gate-report.json` registran solo recuentos, ids, severidades y veredictos**: los textos de hallazgos del revisor, el texto de sesión y el contenido de archivos nunca se incrustan. Los hallazgos en bruto se quedan en la sesión y pasan por un redactor de secretos antes de guardarse; el panel `/gate status` los renderiza desde el registro durable de puerta (en líneas de host que no pueden persistir ese registro, ver Limitaciones conocidas). `doublecheck-report.md` es el resumen de entrega de uso interno: sí cita el spec comprometido y los comandos de test, así que trátalo como material de sesión, no como artefacto público. Fuera del espacio de trabajo de la sesión no se toca nada.
 
 </details>
 
@@ -386,7 +386,7 @@ Las fases de interrogación de requisitos y de evidencia de tests son pliegues p
 
 - **Visible para el modelo ⟺ registrado.** Cada recordatorio, revisión y aviso de puerta inyectado viaja por los canales estándar y queda en el registro de sesión; los hechos durables de spec/estado/puerta viajan por resultados de herramientas o por miembros de `SessionEventMap`.
 - **Fallar cerrado / fallar en voz alta.** La config de guarda y de puerta se valida en `apply` (las aserciones lanzan); un seam de revisor o de adversario que no puede correr se resuelve como un aviso honesto de «unavailable»/salto en lugar de un veredicto falso.
-- **Informes auditables.** Los informes de puerta y de entrega registran solo recuentos, ids y veredictos —sin contenido de archivos ni texto de sesión— y los textos de hallazgos producidos por el modelo pasan por un redactor de secretos antes de guardarse o mostrarse.
+- **Informes auditables.** `gate-report.md` y `gate-report.json` registran solo recuentos, ids, severidades y veredictos — los textos de hallazgos del revisor, el texto de sesión y el contenido de archivos nunca se incrustan; los hallazgos en bruto viajan por la sesión en lugar del informe y pasan por un redactor de secretos antes de guardarse. `doublecheck-report.md` es el resumen de entrega de uso interno y cita el spec y los comandos.
 - **Sin red propia.** El plugin no hace peticiones de red directas; los subagents crítico y revisor viajan por el seam de subagents del host.
 - **Dependencia débil de dsh-auto-review.** Nunca se importa ni se exige de forma dura; la puerta pliega sus registros de veredicto durable y degrada al revisor local, y nunca sintetiza solicitudes de aprobación.
 
@@ -395,7 +395,7 @@ Las fases de interrogación de requisitos y de evidencia de tests son pliegues p
 - **Lecturas**: el registro de sesión (`tool/call` / `tool/result` / `tool/ptc-dispatch`, fuentes `user/message` inyectadas y los registros de veredicto ajenos `autoReview/*`) solo en proceso; el estado opcional del servicio de modo plan. Las subllamadas PTC llevan la etiqueta predecesora `tool/code-dispatch` en hosts anteriores al renombrado V3; ambas etiquetas pliegan igual. Los avisos inyectados llevan el kind de origen `dsh-doublecheck` propio del productor; los registros anteriores a ese kind llegan como `plugin:dsh-doublecheck` (la migración V3→V4 del harness sobre un wrapper catch-all publicado) o como el wrapper `plugin` publicado, y las tres formas pliegan igual.
 - **Escrituras**: `doublecheck-spec.md`, `doublecheck-report.md`, `gate-report.md` y `gate-report.json` en el espacio de trabajo de la sesión (rutas configurables) a través del seam `ctx.fs`; los eventos de sesión durables `doublecheck/state` y `doublecheck/gate`.
 - **Llamadas al modelo**: las fases de consistencia y de revisión local de la puerta (un subagent cada una por `/gate run`), la revisión adversaria opcional y el flujo de verificación de `doublecheck_report` arrancan subagents; nada más llama a un modelo ni a la red.
-- **Nunca se toca**: credenciales, variables de entorno ni ningún archivo fuera del espacio de trabajo de la sesión. El manifiesto de workshop declara solo `filesystem:read` y `filesystem:write`. Los informes de puerta llevan solo recuentos, ids y veredictos; los secretos reconocidos en los textos de revisión se redactan antes de guardarse o mostrarse.
+- **Nunca se toca**: credenciales, variables de entorno ni ningún archivo fuera del espacio de trabajo de la sesión. El manifiesto de workshop declara solo `filesystem:read` y `filesystem:write`. Los informes de puerta llevan solo recuentos, ids, severidades y veredictos; los hallazgos en bruto del revisor se quedan en la sesión en lugar del informe, donde los secretos reconocidos se redactan antes de guardarse.
 
 ## Limitaciones conocidas
 

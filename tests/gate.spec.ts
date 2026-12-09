@@ -28,6 +28,7 @@ import {
   renderGateReportJson,
   renderGateReportMarkdown,
   renderGateReportSarif,
+  renderReviewEvidenceMarkdown,
   type GateState,
 } from '../src/domain/gate.ts'
 import type { ReviewFinding } from '../src/domain/vocabulary.ts'
@@ -222,6 +223,60 @@ describe('gate domain folds', () => {
     const local = evaluateReview(null, [{ severity: 'blocker', title: 'broken claim', detail: 'no evidence' }], '', 'local')
     expect(local.engine).toBe('local')
     expect(local.result.status).toBe('fail')
+  })
+
+  it('keeps reviewer finding text out of every report render and only on the session-only evidence', () => {
+    const sentinel = 'SENTINEL_SECRET_TEXT'
+    const finding: ReviewFinding = {
+      severity: 'blocker',
+      title: `${sentinel} unmapped telemetry`,
+      detail: `${sentinel} src/telemetry.ts serves no spec dimension`,
+    }
+    const consistency = evaluateConsistency([finding], '')
+    const review = evaluateReview(null, [finding], '', 'local').result
+
+    // Fixed audit strings replaced the model's title/detail in the checklist.
+    expect(consistency.checks[0]?.label).toBe('requirement mapping objection')
+    expect(consistency.checks[0]?.summary).toBe('[blocker] reviewer finding 1 of 1')
+    expect(review.checks[0]?.label).toBe('review objection')
+    expect(review.checks[0]?.summary).toBe('[blocker] reviewer finding 1 of 1')
+    for (const check of [consistency.checks[0], review.checks[0]]) {
+      expect(check?.label).not.toContain(sentinel)
+      expect(check?.summary).not.toContain(sentinel)
+      expect(check?.suggestion).not.toContain(sentinel)
+      // The session-only evidence is the one place the finding text survives.
+      expect(check?.evidence).toContain(sentinel)
+    }
+
+    const requirements = evaluateRequirements(
+      foldRequirementsEvidence([], 'ask_user_question'),
+      { checklist: DEFAULT_GATE_QUESTIONS, minConfirmed: 6 },
+    )
+    const tests = evaluateTests(foldTestEvidence([], detection(), coverageRegex()), { requirePassingRun: true, allowFailingRuns: 0, requireCoverage: false, minCoveragePct: 80 })
+    const state: GateState = {
+      verdict: deriveGateVerdict([requirements, tests, consistency, review]),
+      phases: { requirements, tests, consistency, review },
+      reviewEngine: 'local',
+      at: '2026-08-14T00:00:00.000Z',
+    }
+    expect(state.verdict).toBe('rework')
+
+    const markdown = renderGateReportMarkdown(state, false)
+    const json = renderGateReportJson(state)
+    const sarif = renderGateReportSarif(state)
+    for (const report of [markdown, json, sarif]) {
+      expect(report).not.toContain(sentinel)
+      expect(report).not.toContain('telemetry.ts')
+    }
+    expect(markdown).toContain('counts, ids, severities, and verdicts only')
+
+    // The CI JSON check objects carry no `evidence` key at all.
+    const ciChecks = (JSON.parse(json) as { phases: Array<{ checks: Array<Record<string, unknown>> }> })
+      .phases.flatMap(phase => phase.checks)
+    expect(ciChecks.some(check => 'evidence' in check)).toBe(false)
+
+    // The session-only panel is where the model reads the actual objection.
+    expect(renderReviewEvidenceMarkdown(state).join('\n')).toContain(sentinel)
   })
 
   it('parses a dsh-eval report structurally and rejects malformed documents', () => {
@@ -568,6 +623,29 @@ describe('/gate command', () => {
     expect(result.text).toContain('Latest gate run — 2026-08-14T00:00:00.000Z')
     expect(result.text).toContain('Review conclusion — PASS')
     expect(result.text).toContain('engine: dsh-auto-review')
+  })
+
+  it('status shows the session-only reviewer evidence of the latest run', async () => {
+    const { registered } = await setup()
+    const handler = gateCommand(registered).handler
+    const requirements = evaluateRequirements(
+      foldRequirementsEvidence([], 'ask_user_question'),
+      { checklist: DEFAULT_GATE_QUESTIONS, minConfirmed: 6 },
+    )
+    const tests = evaluateTests(foldTestEvidence([], detection(), coverageRegex()), { requirePassingRun: true, allowFailingRuns: 0, requireCoverage: false, minCoveragePct: 80 })
+    const consistency = evaluateConsistency([{ severity: 'blocker', title: 'unmapped edit', detail: 'SENTINEL_SESSION_DETAIL src/app.ts serves no dimension' }], '')
+    const review = evaluateReview(null, [], '', 'local').result
+    const state: GateState = {
+      verdict: deriveGateVerdict([requirements, tests, consistency, review]),
+      phases: { requirements, tests, consistency, review },
+      reviewEngine: 'local',
+      at: '2026-08-14T00:00:00.000Z',
+    }
+    const session = fakeSession([sessionEvent('doublecheck/gate', state) as SessionEvent])
+    const result = handler({ agent: fakeAgent(session), rawInput: 'status', signal }) as { kind: string; text: string }
+    expect(result.text).toContain('Session reviewer evidence')
+    expect(result.text).toContain('consistency/finding-1')
+    expect(result.text).toContain('SENTINEL_SESSION_DETAIL')
   })
 
   it('run settles the full gate: deterministic phases, local reviewers, and the durable record', async () => {

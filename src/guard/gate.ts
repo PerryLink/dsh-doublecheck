@@ -55,6 +55,7 @@ import {
   renderGateReportJson,
   renderGateReportMarkdown,
   renderPhaseMarkdown,
+  renderReviewEvidenceMarkdown,
   skippedPhase,
   type EvalReportEvidence,
   type EvalReportsConfig,
@@ -760,6 +761,8 @@ export function gateHandler(deps: GateCommandDeps): (invocation: CommandInvocati
         ...renderPhaseMarkdown(record.phases.consistency),
         '',
         ...renderPhaseMarkdown(record.phases.review),
+        '',
+        ...renderReviewEvidenceMarkdown(record),
         '',
       )
     }

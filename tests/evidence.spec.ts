@@ -101,6 +101,31 @@ describe('testOutcome', () => {
     expect(testOutcome('[killed by signal: SIGTERM]', false)).toBe('fail')
   })
 
+  it('anchors the exit marker to the final line, so a body pseudo-marker cannot overrule it', () => {
+    // Plain success: the host appends nothing on exit 0.
+    expect(testOutcome('plain success', false)).toBe('pass')
+    expect(testOutcome('boom\n[exit code: 1]', false)).toBe('fail')
+    // The test's own `[exit code: 0]` line is body text; the host's trailing
+    // `[exit code: 1]` is the settled fact and wins.
+    expect(testOutcome('assert\n[exit code: 0]\nmore\n[exit code: 1]', false)).toBe('fail')
+    // Trailing whitespace is not marker text, and the last marker in the tail
+    // line wins when several are glued together.
+    expect(testOutcome('12 passed\n[exit code: 0]\n', false)).toBe('pass')
+    expect(testOutcome('[exit code: 0] [exit code: 3]', false)).toBe('fail')
+    // A marker with output after it is not the host's settled marker.
+    expect(testOutcome('[exit code: 1]\n12 passed', false)).toBe('pass')
+  })
+
+  it('treats a human stop and a background promotion as undecidable, never green', () => {
+    expect(testOutcome('partial output\n[stopped: user]', false)).toBeUndefined()
+    expect(testOutcome('12 passed\n[stopped: user]', false)).toBeUndefined()
+    // The host appends the signal that ended the process right after the stop
+    // marker; the stop is the explanation, not a signal failure.
+    expect(testOutcome('partial output\n[stopped: user]\n[killed by signal: SIGTERM]', false)).toBeUndefined()
+    expect(testOutcome('partial\n[still running after 30000ms; moved to background job 3]', false)).toBeUndefined()
+    expect(testOutcome('partial\n[promoted to background job 3]', false)).toBeUndefined()
+  })
+
   it('treats a marker-less finished run as a pass (fixture contract)', () => {
     expect(testOutcome('12 passed', false)).toBe('pass')
     expect(testOutcome('', false)).toBe('pass')

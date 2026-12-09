@@ -17,11 +17,14 @@
  *   the local reviewer when the engine is not installed or has not run.
  *
  * Everything here is pure: the durable session log in, structured gate facts
- * out. Check summaries and suggestions are stable English audit ids (the
- * workspace documents keep English headings by package policy); the guard
- * row localizes the surrounding command chrome. Reports are audit-safe by
- * construction — counts, ids, and verdicts only — and {@link redactSecrets}
- * scrubs the model-produced finding texts before they are stored or shown.
+ * out. Check labels, summaries, and suggestions are fixed English audit
+ * strings (the workspace documents keep English headings by package policy);
+ * the guard row localizes the surrounding command chrome. Reports are
+ * audit-safe by construction — counts, ids, severities, and verdicts only —
+ * so a reviewer's model-produced finding text never enters `gate-report.md`,
+ * `gate-report.json`, or SARIF. That text rides the session-only
+ * {@link GateCheck.evidence} field, redacted by {@link redactSecrets}, for
+ * the `/gate status` panel.
  *
  * @module dsh-doublecheck/domain/gate
  */
@@ -48,6 +51,13 @@ export interface GateCheck {
     summary: string;
     /** What to fix when the check failed (the rework suggestion). */
     suggestion: string;
+    /**
+     * Session-only reviewer evidence: the redacted model-produced finding
+     * text. It rides the durable `doublecheck/gate` record so `/gate status`
+     * can show the reviewer's actual objection, and it is deliberately never
+     * rendered into `gate-report.md`, `gate-report.json`, or SARIF.
+     */
+    evidence?: string;
 }
 /** One phase's settled result. */
 export interface GatePhaseResult {
@@ -295,12 +305,13 @@ export declare function deriveGateVerdict(phases: readonly GatePhaseResult[]): G
  */
 export declare function countRedChecks(phases: readonly GatePhaseResult[]): number;
 /**
- * Redact secrets from a model-produced text. The gate report is auditable
- * by policy: counts, ids, and verdicts only. This scrubber catches the
- * common credential shapes (cloud keys, GitHub tokens, OpenAI-style keys,
- * Slack tokens, bearer tokens, private-key blocks, password assignments,
- * and long hex/base64 runs) before a finding title or detail is stored or
- * shown, so a reviewer quoting evidence cannot leak a credential.
+ * Redact secrets from a model-produced text. A reviewer's finding text is
+ * session-only (the {@link GateCheck.evidence} field, never a report), but it
+ * is still stored in the durable `doublecheck/gate` record, so it is scrubbed
+ * before storage. This catches the common credential shapes (cloud keys,
+ * GitHub tokens, OpenAI-style keys, Slack tokens, bearer tokens, private-key
+ * blocks, password assignments, and long hex/base64 runs) so a reviewer
+ * quoting evidence cannot leak a credential into the session log.
  * @param text - the text to scrub.
  * @returns the text with recognized secrets replaced by `[redacted]`.
  */
@@ -320,14 +331,25 @@ export declare function renderGateReportMarkdown(state: GateState, planSuggestio
  * @returns the markdown lines, without the trailing blank line.
  */
 export declare function renderPhaseMarkdown(result: GatePhaseResult): string[];
+/**
+ * Render the session-only reviewer evidence of a settled gate state: the
+ * redacted finding texts that are deliberately kept out of the report files.
+ * The `/gate status` panel appends this section so the model can act on a red
+ * consistency or review check, while `gate-report.md` / `gate-report.json`
+ * stay structural. Returns no lines when no check carries evidence.
+ * @param state - the settled gate state.
+ * @returns the markdown lines, without a trailing blank line.
+ */
+export declare function renderReviewEvidenceMarkdown(state: GateState): string[];
 /** Human-readable phase headings (stable English audit ids). */
 export declare function phaseLabel(phase: GatePhase): string;
 /**
- * The machine-readable CI report derived from a settled gate state. Lossless
- * JSON over the same counts/ids/verdicts the markdown report carries — no
- * session text or file contents — so a GH Actions step can consume it for a
- * PR comment or status check. The four-phase runner and the evidence folds
- * are unchanged; this is a pure serialization of their settled output.
+ * The machine-readable CI report derived from a settled gate state. The same
+ * structural fields the markdown report carries — counts, ids, severities,
+ * and verdicts — and deliberately no session text: a check's `evidence` is
+ * session-only and is not serialized here. A GH Actions step consumes it for
+ * a PR comment or status check; the four-phase runner and the evidence folds
+ * are unchanged, this is a pure serialization of their settled output.
  */
 export interface CiReport {
     readonly schemaVersion: 1;

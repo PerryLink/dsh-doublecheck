@@ -101,7 +101,7 @@ Cada ponto de controle do `dsh-doublecheck` tira a prova do registro de sessão,
 - **Guarda de disciplina (`doublecheck-guard`)** — o portão de grill, os portões de prova vermelho/verde, a revisão adversária, os comandos `/doublecheck` e `/gate`, o cartão de ajustes `gate` e o portão de entrega de quatro fases, na intensidade `remind` / `warn` / `block`.
 - **A prova vem do registro, não de um autorrelato** — cada lembrete, revisão e aviso de portão injetado viaja pelos canais padrão até o registro de sessão; os fatos duráveis viajam por `doublecheck/state`, `doublecheck/gate` ou resultados de ferramentas. A reprodução é o estado, então uma sessão retomada ou bifurcada reobtém o mesmo `/gate run`.
 - **Uma verificação falha, uma luz vermelha** — falta o spec, a última execução não está verde, a cobertura fica abaixo do limite, uma edição não se mapeia a nenhuma dimensão do spec ou aparece um achado blocker/major: tudo vira uma luz vermelha com sugestão de retrabalho; avisos e saltos nunca viram o veredicto.
-- **Relatórios auditáveis** — os relatórios de portão e de entrega registram apenas contagens, ids e veredictos, sem conteúdo de arquivos nem texto de sessão; os textos de achados produzidos pelo modelo passam por um removedor de segredos antes de serem guardados ou exibidos.
+- **Relatórios auditáveis** — `gate-report.md` e `gate-report.json` registram apenas contagens, ids, severidades e veredictos: textos de achados do revisor, texto de sessão e conteúdo de arquivos nunca entram neles. Os achados brutos do revisor ficam na sessão em vez do relatório e passam por um removedor de segredos antes de serem guardados; o resumo de entrega `doublecheck-report.md` é de uso interno da sessão, mantenha-o na sessão.
 
 O ciclo é uma linha só: grill → design → red → green → review → verify. Cada passo deixa prova reproduzível, enquanto as seis dimensões do requisito, o portão de consenso e o spec estruturado ficam na sessão e no espaço de trabalho.
 
@@ -238,20 +238,20 @@ Unknown /doublecheck argument "maybe". Usage: /doublecheck status|report|on|off
 - [✔] **failing cases after green** — 0 failing run(s) after green (allowed: 0)
 - [✖] **coverage evidence** — 61% coverage below the 80% minimum — rework: raise coverage above the configured minimum
 
-## 3. Implementation consistency — WARN
-- [⚠] **[minor] src/telemetry.ts touched without a requirement** — [minor] the edit adds a metric no spec dimension covers
+## 3. Implementation consistency — FAIL
+- [✖] **requirement mapping objection** — [major] reviewer finding 1 of 1 — rework: map the change to a committed spec dimension, then re-run /gate run
 
 ## 4. Review conclusion — PASS
 - [✔] **dsh-auto-review conclusion** — 3 call(s) approved by dsh-auto-review (latest risk: low)
 
 ## Red items
 1. **tests/coverage** — 61% coverage below the 80% minimum — *rework: raise coverage above the configured minimum*
-2. **consistency/finding-1** — [minor] the edit adds a metric no spec dimension covers — *rework: src/telemetry.ts touched without a requirement*
+2. **consistency/finding-1** — [major] reviewer finding 1 of 1 — *rework: map the change to a committed spec dimension, then re-run /gate run*
 
 ## Audit
 - review engine: dsh-auto-review
 - generated at: 2026-08-14T12:00:00.000Z
-- counts, ids, and verdicts only: no file contents or session text are embedded, and recognized secrets are redacted.
+- counts, ids, severities, and verdicts only: reviewer finding texts, session text, and file contents are never embedded in this report.
 ````
 
 ### Saída de CI
@@ -357,7 +357,7 @@ Exemplo de sobreposição no patch do perfil:
 <details>
 <summary>Onde os dados ficam? Um relatório pode vazar o conteúdo dos meus arquivos?</summary>
 
-Os fatos duráveis são dois eventos de sessão, `doublecheck/state` (o interruptor durável) e `doublecheck/gate` (o estado de portão fixado), mais quatro arquivos do espaço de trabalho: `doublecheck-spec.md`, `doublecheck-report.md`, `gate-report.md`, `gate-report.json` (caminhos configuráveis). Os relatórios de portão e de entrega registram apenas contagens, ids e veredictos: sem conteúdo de arquivos e sem texto de sessão, e os textos de achados produzidos pelo modelo passam por um removedor de segredos antes de serem guardados ou exibidos. Nada fora do espaço de trabalho da sessão é tocado.
+Os fatos duráveis são dois eventos de sessão, `doublecheck/state` (o interruptor durável) e `doublecheck/gate` (o estado de portão fixado), mais quatro arquivos do espaço de trabalho: `doublecheck-spec.md`, `doublecheck-report.md`, `gate-report.md`, `gate-report.json` (caminhos configuráveis). **`gate-report.md` e `gate-report.json` registram apenas contagens, ids, severidades e veredictos**: textos de achados do revisor, texto de sessão e conteúdo de arquivos nunca são embutidos. Os achados brutos ficam na sessão e passam por um removedor de segredos antes de serem guardados; o painel `/gate status` os renderiza a partir do registro durável de portão (em linhas de host que não conseguem persistir esse registro, ver Limitações conhecidas). `doublecheck-report.md` é o resumo de entrega de uso interno e cita o spec comprometido e os comandos de teste, então trate-o como material de sessão, não como artefato público. Nada fora do espaço de trabalho da sessão é tocado.
 
 </details>
 
@@ -386,7 +386,7 @@ As fases de interrogação de requisitos e de prova de testes são dobras puras,
 
 - **Visível ao modelo ⟺ registrado.** Cada lembrete, revisão e aviso de portão injetado viaja pelos canais padrão e fica no log de sessão; os fatos duráveis de spec/estado/portão viajam por resultados de ferramentas ou por membros de `SessionEventMap`.
 - **Falhar fechado / falhar alto.** A config de guarda e de portão é validada em `apply` (as asserções lançam); um seam de revisor ou de adversário que não pode rodar se resolve como um aviso honesto de «unavailable»/pulo em vez de um veredicto falso.
-- **Relatórios auditáveis.** Os relatórios de portão e de entrega registram apenas contagens, ids e veredictos — sem conteúdo de arquivos nem texto de sessão — e os textos de achados produzidos pelo modelo passam por um removedor de segredos antes de serem guardados ou exibidos.
+- **Relatórios auditáveis.** `gate-report.md` e `gate-report.json` registram apenas contagens, ids, severidades e veredictos — textos de achados do revisor, texto de sessão e conteúdo de arquivos nunca são embutidos; os achados brutos viajam pela sessão em vez do relatório e passam por um removedor de segredos antes de serem guardados. `doublecheck-report.md` é o resumo de entrega de uso interno e cita o spec e os comandos.
 - **Sem rede própria.** O plugin não faz requisições de rede diretas; os subagents crítico e revisor viajam pelo seam de subagents do host.
 - **Dependência fraca do dsh-auto-review.** Ele nunca é importado nem exigido de forma dura; o portão dobra os registros de veredicto duráveis dele e degrada para o revisor local, e nunca sintetiza pedidos de aprovação.
 
@@ -395,7 +395,7 @@ As fases de interrogação de requisitos e de prova de testes são dobras puras,
 - **Leituras**: o log de sessão (`tool/call` / `tool/result` / `tool/ptc-dispatch`, fontes `user/message` injetadas e os registros de veredicto alheios `autoReview/*`) só em processo; o estado opcional do serviço de modo plano. As subchamadas PTC carregam o rótulo predecessor `tool/code-dispatch` em hosts anteriores à renomeação V3; os dois rótulos dobram igual. Os avisos injetados carregam o kind de origem `dsh-doublecheck` do próprio produtor; logs gravados antes desse kind chegam como `plugin:dsh-doublecheck` (a migração V3→V4 do harness sobre um wrapper catch-all publicado) ou como o wrapper `plugin` publicado, e as três formas dobram igual.
 - **Escritas**: `doublecheck-spec.md`, `doublecheck-report.md`, `gate-report.md` e `gate-report.json` no espaço de trabalho da sessão (caminhos configuráveis) pelo seam `ctx.fs`; os eventos de sessão duráveis `doublecheck/state` e `doublecheck/gate`.
 - **Chamadas de modelo**: as fases de consistência e de revisão local do portão (um subagent cada por `/gate run`), a revisão adversária opcional e o fluxo de verificação do `doublecheck_report` iniciam subagents; nada mais chama modelo ou rede.
-- **Nunca tocado**: credenciais, variáveis de ambiente ou qualquer arquivo fora do espaço de trabalho da sessão. O manifesto de workshop declara apenas `filesystem:read` e `filesystem:write`. Os relatórios de portão carregam só contagens, ids e veredictos; segredos reconhecidos nos textos de revisão são removidos antes de serem guardados ou exibidos.
+- **Nunca tocado**: credenciais, variáveis de ambiente ou qualquer arquivo fora do espaço de trabalho da sessão. O manifesto de workshop declara apenas `filesystem:read` e `filesystem:write`. Os relatórios de portão carregam só contagens, ids, severidades e veredictos; os achados brutos do revisor ficam na sessão em vez do relatório, onde segredos reconhecidos são removidos antes de serem guardados.
 
 ## Limitações conhecidas
 
