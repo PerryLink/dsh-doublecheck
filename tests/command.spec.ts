@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { Context, Service } from '@deepseek-ai/cordis'
+import type { CommandResult } from '@deepseek-ai/dsh-commands'
 import type { PreToolDecision, ToolExecution } from '@deepseek-ai/dsh-tools'
 import * as guardModule from '../src/guard/index.ts'
 import { doublecheckHandler, effectiveDoublecheckEnabled, hostStampsIgnorable } from '../src/guard/command.ts'
@@ -31,7 +32,7 @@ function fullConfig(overrides: Partial<guardModule.Config> = {}): guardModule.Co
 interface RegisteredCommand {
   name: string
   description: string
-  handler: (invocation: { agent: unknown; rawInput: string }) => { kind: 'success' | 'error'; text: string }
+  handler: (invocation: { agent: unknown; rawInput: string }) => CommandResult | Promise<CommandResult>
 }
 
 async function setup(config: guardModule.Config = fullConfig()) {
@@ -95,7 +96,7 @@ describe('/doublecheck command', () => {
     const handler = registered[0]!.handler
     const injections: unknown[] = []
     const session = fakeSession([userTask('vague task')])
-    const result = handler({ agent: fakeAgent(session, injections), rawInput: 'status' })
+    const result = await handler({ agent: fakeAgent(session, injections), rawInput: 'status' })
     expect(result.kind).toBe('success')
     expect(result.text).toContain('ON')
     expect(result.text).toContain('Modules: grill=on, tdd=on, adversary=off')
@@ -109,12 +110,12 @@ describe('/doublecheck command', () => {
     const handler = registered[0]!.handler
     const session = fakeSession([userTask('vague task')])
     const agent = fakeAgent(session)
-    const status = handler({ agent, rawInput: 'status' })
+    const status = await handler({ agent, rawInput: 'status' })
     expect(status.kind).toBe('success')
     expect(status.text).toContain('本会话的 Double-check 纪律')
     expect(status.text).toContain('用法：/doublecheck status|report|on|off')
 
-    const unknown = handler({ agent, rawInput: 'maybe' })
+    const unknown = await handler({ agent, rawInput: 'maybe' })
     expect(unknown.kind).toBe('error')
     expect(unknown.text).toContain('未知的 /doublecheck 参数')
   })
@@ -123,7 +124,7 @@ describe('/doublecheck command', () => {
     const { registered } = await setup()
     const handler = registered[0]!.handler
     const session = fakeSession([sessionEvent('doublecheck/state', { enabled: false })])
-    const result = handler({ agent: fakeAgent(session), rawInput: 'status' })
+    const result = await handler({ agent: fakeAgent(session), rawInput: 'status' })
     expect(result.kind).toBe('success')
     expect(result.text).toContain('OFF')
   })
@@ -134,7 +135,7 @@ describe('/doublecheck command', () => {
     const injections: unknown[] = []
     const session = fakeSession([userTask('task')])
     const agent = fakeAgent(session, injections)
-    const result = handler({ agent, rawInput: 'off' })
+    const result = await handler({ agent, rawInput: 'off' })
     expect(result.kind).toBe('success')
     expect(result.text).toContain('for this process only')
     const state = session.events.filter(event => event.type === 'doublecheck/state')
@@ -154,24 +155,24 @@ describe('/doublecheck command', () => {
     const session = fakeSession([userTask('task')])
     const agent = fakeAgent(session, injections)
 
-    const first = handler({ agent, rawInput: 'off' })
+    const first = await handler({ agent, rawInput: 'off' })
     expect(first.kind).toBe('success')
     expect(first.text).toContain('for this process only')
 
     // The command must see the same override the gates honor: a second `off`
     // is already-off (not a fresh toggle) and `status` reports OFF.
-    const second = handler({ agent, rawInput: 'off' })
+    const second = await handler({ agent, rawInput: 'off' })
     expect(second.kind).toBe('success')
     expect(second.text).toContain('already OFF')
 
-    const status = handler({ agent, rawInput: 'status' })
+    const status = await handler({ agent, rawInput: 'status' })
     expect(status.kind).toBe('success')
     expect(status.text).toContain('OFF')
 
     expect(injections).toHaveLength(1) // only the first switch notice
   })
 
-  it('writes the durable state event when the host stamps ignorable', () => {
+  it('writes the durable state event when the host stamps ignorable', async () => {
     const handler = doublecheckHandler({
       config: fullConfig(),
       snapshotOf: () => { throw new Error('unused for on/off') },
@@ -182,7 +183,7 @@ describe('/doublecheck command', () => {
     })
     const session = fakeSession([userTask('task')])
     const injections: unknown[] = []
-    const result = handler({ agent: fakeAgent(session, injections), rawInput: 'off' })
+    const result = await handler({ agent: fakeAgent(session, injections), rawInput: 'off' })
     expect(result.kind).toBe('success')
     expect(result.text).toContain('OFF for this session')
     const state = session.events.filter(event => event.type === 'doublecheck/state')
@@ -191,18 +192,18 @@ describe('/doublecheck command', () => {
     expect(injections).toHaveLength(1)
   })
 
-  it('hostStampsIgnorable reports the real host capability', () => {
+  it('hostStampsIgnorable reports the real host capability', async () => {
     // On the rc.6 peers this repo tests against the append surface ignores
     // the options bag, so the probe must report false — the adaptive gate
     // relies on it. On post-rc.6 hosts the same probe reports true.
-    expect(typeof hostStampsIgnorable()).toBe('boolean')
+    expect(typeof await hostStampsIgnorable()).toBe('boolean')
   })
 
   it('rejects an unknown argument with the usage line', async () => {
     const { registered } = await setup()
     const handler = registered[0]!.handler
     const session = fakeSession([])
-    const result = handler({ agent: fakeAgent(session), rawInput: 'maybe' })
+    const result = await handler({ agent: fakeAgent(session), rawInput: 'maybe' })
     expect(result.kind).toBe('error')
     expect(result.text).toContain('Usage: /doublecheck status|report|on|off')
   })
@@ -211,7 +212,7 @@ describe('/doublecheck command', () => {
     const { registered } = await setup()
     const handler = registered[0]!.handler
     const session = fakeSession(greenDeliverySession())
-    const result = handler({ agent: fakeAgent(session), rawInput: 'report' })
+    const result = await handler({ agent: fakeAgent(session), rawInput: 'report' })
     expect(result.kind).toBe('success')
     expect(result.text).toContain('# Doublecheck report')
     expect(result.text).toContain('green')

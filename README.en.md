@@ -18,7 +18,7 @@ Last verified on DeepSeek Harness `dsh-v0.2.3-alpha.4` (2026-12-05).
 [Install](#three-step-setup) · [Configuration](#configuration) · [FAQ](#faq) · [简体中文](README.md) · [English](README.en.md) · [Español](README.es.md) · [Português](README.pt.md) · [हिन्दी](README.hi.md)
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-3366CC?style=flat-square&labelColor=2B3245)](LICENSE)
-[![DSH](https://img.shields.io/badge/DSH-%E2%89%A50.1.6%20%3C0.3.0-4B67B4?style=flat-square&labelColor=2B3245)](#compatibility)
+[![DSH](https://img.shields.io/badge/DSH-%E2%89%A50.2.0%20%3C0.3.0-4B67B4?style=flat-square&labelColor=2B3245)](#compatibility)
 [![npm](https://img.shields.io/npm/v/dsh-doublecheck?style=flat-square&labelColor=2B3245&color=CB3837)](https://www.npmjs.com/package/dsh-doublecheck)
 [![CI](https://img.shields.io/github/actions/workflow/status/PerryLink/dsh-doublecheck/ci.yml?branch=main&label=CI&style=flat-square&labelColor=2B3245)](https://github.com/PerryLink/dsh-doublecheck/actions/workflows/ci.yml)
 [![Node](https://img.shields.io/badge/node-%5E22.19%20%7C%7C%20%3E%3D24.9-339933?style=flat-square&labelColor=2B3245)](#compatibility)
@@ -401,7 +401,7 @@ The requirements and test-evidence phases are pure folds with no model cost; the
 
 ## Known limitations
 
-- **Durable writes.** `/doublecheck on\|off` → `doublecheck/state` and `/gate run` → `doublecheck/gate` ride the host's `ignorable` append surface (post-rc.6 through `0.1.1-rc.2`). On hosts without that surface (rc.6/rc.8, and `0.1.2-alpha.1`, which removed the envelope — `0.1.2-rc.1` restores the field for stored-log read compatibility only and still cannot stamp it), the writes are skipped and the switch stays process-local.
+- **Durable writes.** `/doublecheck on\|off` → `doublecheck/state` and `/gate run` → `doublecheck/gate` ride the host's `ignorable` append surface (post-rc.6 through `0.1.1-rc.2`). On hosts without that surface (rc.6/rc.8, and `0.1.2-alpha.1`, which removed the envelope — `0.1.2-rc.1` restores the field for stored-log read compatibility only and still cannot stamp it), the writes are skipped and the switch stays process-local. The verified `0.2.2` and `0.2.3` lines expose no stamping append surface either, so the switch stays process-local there; the probe reports `false` and the plugin still loads.
 0.1.2-rc.1 (adapted 2026-09-02): the session envelope keeps its ignorable field for stored-log read compatibility only - Session.append still cannot stamp it, so audit-gate behavior is unchanged.
 0.1.5-alpha.1 (adapted 2026-11-18): session format V3 renames the durable sub-dispatch event `tool/code-dispatch` to `tool/ptc-dispatch` (payload unchanged; both labels fold identically). Session.append still exposes no `ignorable` channel, so durable writes stay skipped and the switch stays process-local - behavior unchanged. (The `doublecheck-gate` settings namespace this entry introduced was removed in 0.1.7-alpha.1, when the harness deleted the namespace registry.)
 0.1.5-rc.1 (adapted 2026-09-10): dependency pins move to the published 0.1.5-rc.1 line; no seam change affects this plugin's behavior.
@@ -413,7 +413,7 @@ The requirements and test-evidence phases are pure folds with no model cost; the
 
 ## Interoperability with other DSH plugins
 
-Verified against **DSH `0.2.0-rc.2`** (the runtime this README ships for) and the high-star plugin set surveyed on 2026-10-05.
+The interoperability survey below was run against **DSH `0.2.0-rc.2`** on 2026-10-05; the package declares support for `>=0.2.0-0 <0.3.0-0`, and the current line is verified on `0.2.3-alpha.4`.
 
 This plugin **does not interfere** with other plugins, including the widely installed high-star ones:
 
@@ -435,7 +435,7 @@ Static evidence: `dsh-plugin-doctor` K10–K13 report `pass` for every check on 
 
 | Surface | Status |
 |---|---|
-| Harness | DeepSeek Harness `dsh-v0.2.3-alpha.4` (adapted 2026-12-05): `Session` comes from `@deepseek-ai/dsh-session-store` and the append probe is built with `ArraySessionData` + `Session.fromData`; `engines.dsh` gains `>=0.2.3-0 <0.3.0-0` while every earlier range stays declared. |
+| Harness | DeepSeek Harness `>=0.2.0-0 <0.3.0-0` (verified on `0.2.3-alpha.4`, 2026-12-05). The `0.2.2` line loads too: the two session packages first published in 0.2.3 are imported lazily inside the append-capability probe, and a missing module settles the probe as `false` (process-local switch) instead of failing plugin load. On 0.2.3, `Session` comes from `@deepseek-ai/dsh-session-store` and the probe is built with `ArraySessionData` + `Session.fromData`. |
 | Node | `^22.19.0 \|\| >=24.9.0` |
 | Platforms | All (pure host; no native code, no direct network requests of its own) |
 | Model | Any (the guard itself never calls a model; the critic and reviewer phases run as harness subagents) |

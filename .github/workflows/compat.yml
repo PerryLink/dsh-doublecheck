@@ -69,7 +69,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        dsh: ['0.2.3-alpha.4']
+        dsh: ['0.2.2-rc.5', '0.2.3-alpha.4']
     steps:
       - uses: actions/checkout@v7
 
@@ -79,7 +79,9 @@ jobs:
 
       - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          # The 0.2.2/0.2.3 host CLIs declare Node >=24.9 (0.2.3: >=24.22.3);
+          # the plugin's own Node 22 floor stays covered by bare-import.
+          node-version: 24
           cache: pnpm
           cache-dependency-path: pnpm-lock.yaml
       - name: Install

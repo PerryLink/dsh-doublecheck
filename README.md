@@ -18,7 +18,7 @@ DeepSeek Harness 的交付质量门禁：两个插件行盯住同一份可重放
 [安装](#三步上手) · [配置](#配置) · [FAQ](#faq) · [简体中文](README.md) · [English](README.en.md) · [Español](README.es.md) · [Português](README.pt.md) · [हिन्दी](README.hi.md)
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-3366CC?style=flat-square&labelColor=2B3245)](LICENSE)
-[![DSH](https://img.shields.io/badge/DSH-%E2%89%A50.1.6%20%3C0.3.0-4B67B4?style=flat-square&labelColor=2B3245)](#兼容性)
+[![DSH](https://img.shields.io/badge/DSH-%E2%89%A50.2.0%20%3C0.3.0-4B67B4?style=flat-square&labelColor=2B3245)](#兼容性)
 [![npm](https://img.shields.io/npm/v/dsh-doublecheck?style=flat-square&labelColor=2B3245&color=CB3837)](https://www.npmjs.com/package/dsh-doublecheck)
 [![CI](https://img.shields.io/github/actions/workflow/status/PerryLink/dsh-doublecheck/ci.yml?branch=main&label=CI&style=flat-square&labelColor=2B3245)](https://github.com/PerryLink/dsh-doublecheck/actions/workflows/ci.yml)
 [![Node](https://img.shields.io/badge/node-%5E22.19%20%7C%7C%20%3E%3D24.9-339933?style=flat-square&labelColor=2B3245)](#兼容性)
@@ -401,7 +401,7 @@ profile patch 覆盖示例：
 
 ## 已知限制
 
-- **持久写入。** `/doublecheck on\|off` → `doublecheck/state` 与 `/gate run` → `doublecheck/gate` 依赖宿主的 `ignorable` 追加面（rc.6 之后至 `0.1.1-rc.2`）。在无此面的宿主上（rc.6/rc.8，以及移除该信封的 `0.1.2-alpha.1`——`0.1.2-rc.1` 仅恢复存量日志读取兼容字段、仍无法盖章），写入被跳过，开关保持进程内状态。
+- **持久写入。** `/doublecheck on\|off` → `doublecheck/state` 与 `/gate run` → `doublecheck/gate` 依赖宿主的 `ignorable` 追加面（rc.6 之后至 `0.1.1-rc.2`）。在无此面的宿主上（rc.6/rc.8，以及移除该信封的 `0.1.2-alpha.1`——`0.1.2-rc.1` 仅恢复存量日志读取兼容字段、仍无法盖章），写入被跳过，开关保持进程内状态。已核验的 `0.2.2` 与 `0.2.3` 线同样没有可盖章的 append 面，因此开关在这些宿主上也保持进程内；探针返回 `false`，但插件照常加载。
 0.1.2-rc.1（2026-09-02 已适配）：会话信封保留 ignorable 字段但仅用于存量日志读取兼容——Session.append 仍无法盖章，门控行为不变。
 0.1.5-alpha.1（2026-09-09 已适配）：会话格式 V3 把持久子调用事件 `tool/code-dispatch` 改名为 `tool/ptc-dispatch`（载荷不变；两个标签折叠结果一致）。Session.append 仍无 `ignorable` 写入通道，写入继续跳过、开关保持进程内——行为不变。（该条引入的 `doublecheck-gate` 设置命名空间已在 0.1.7-alpha.1 随宿主删除命名空间注册表一并移除。）
 0.1.5-rc.1（2026-09-10 已适配）：依赖钉号移至已发布的 0.1.5-rc.1 线；无接口变更影响本插件行为。
@@ -413,7 +413,7 @@ profile patch 覆盖示例：
 
 ## 与其他 DSH 插件的互操作性
 
-已对照 **DSH `0.2.0-rc.2`**（本 README 面向的运行时）与 2026-10-05 实测的高星插件集验证。
+以下互操作性结论于 2026-10-05 在 **DSH `0.2.0-rc.2`** 上核对；本包声明支持 `>=0.2.0-0 <0.3.0-0`，当前版本线已在 `0.2.3-alpha.4` 上核验。
 
 本插件**不干扰**其他插件，包括广泛安装的高星插件：
 
@@ -435,7 +435,7 @@ profile patch 覆盖示例：
 
 | 方面 | 状态 |
 |---|---|
-| Harness | DeepSeek Harness `dsh-v0.2.3-alpha.4`（2026-12-05 已适配）：`Session` 改从 `@deepseek-ai/dsh-session-store` 导入，探针改用 `ArraySessionData` + `Session.fromData` 构造；`engines.dsh` 增加 `>=0.2.3-0 <0.3.0-0`，此前每一条线仍被声明。 |
+| Harness | DeepSeek Harness `>=0.2.0-0 <0.3.0-0`（2026-12-05 在 `0.2.3-alpha.4` 上核验）。`0.2.2` 线同样可加载：两个仅 0.2.3 才发布的会话包改为在 append 能力探针内部懒加载，模块缺失时探针返回 `false`（开关保持进程内），不会导致插件加载失败。0.2.3 上 `Session` 来自 `@deepseek-ai/dsh-session-store`，探针用 `ArraySessionData` + `Session.fromData` 构造。 |
 | Node | `^22.19.0 \|\| >=24.9.0` |
 | 平台 | 全部（纯宿主；无原生代码，自身不发起网络请求） |
 | 模型 | 任意（守卫本身从不调用模型；批评者与评审者阶段作为宿主 subagent 运行） |

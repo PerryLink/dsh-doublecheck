@@ -16,16 +16,53 @@
 
 import { createUserMessage } from '@deepseek-ai/dsh-llm'
 import type { CommandInvocation, CommandResult } from '@deepseek-ai/dsh-commands'
-import { checkSessionLog, SessionId } from '@deepseek-ai/dsh-session'
+import { SessionId } from '@deepseek-ai/dsh-session'
 import type { Session, SessionEvent, UserMessage } from '@deepseek-ai/dsh-session'
-import { ArraySessionData } from '@deepseek-ai/dsh-session-data'
-import { Session as StoreSession } from '@deepseek-ai/dsh-session-store'
 import { sessionEvents } from '../session-events.ts'
 import { deriveReportVerdict, foldReportFacts, renderReportMarkdown, type ReportData } from '../domain/report.ts'
 import type { TestRunDetection } from '../domain/evidence.ts'
 import { noticeSource, type StateAppend } from '../events.ts'
 import { PROSE, type GuardProse } from './prose.ts'
 import type { Config, Snapshot } from './index.ts'
+
+/**
+ * Run the append-capability probe. The three 0.2.3-only modules are resolved
+ * here rather than at module scope; never throws, so any resolution or probe
+ * failure (including a host without those packages) settles as false.
+ * @returns a promise resolving to whether a detached `doublecheck/state`
+ *   append comes back stamped.
+ */
+async function detectStampsIgnorable(): Promise<boolean> {
+  try {
+    const [sessionModule, dataModule, storeModule] = await Promise.all([
+      import('@deepseek-ai/dsh-session'),
+      import('@deepseek-ai/dsh-session-data'),
+      import('@deepseek-ai/dsh-session-store'),
+    ]) as [
+      typeof import('@deepseek-ai/dsh-session'),
+      typeof import('@deepseek-ai/dsh-session-data'),
+      typeof import('@deepseek-ai/dsh-session-store'),
+    ]
+    // `checkSessionLog` first appears in 0.2.3, alongside the two store
+    // packages. A 0.2.2 host has neither, so the probe cannot run there;
+    // report the capability as absent instead of throwing at import time.
+    const buildLog = sessionModule.checkSessionLog as typeof sessionModule.checkSessionLog | undefined
+    if (buildLog === undefined) return false
+    const id = SessionId('doublecheck-append-probe')
+    const data = new dataModule.ArraySessionData(buildLog(id, undefined, undefined, undefined, 'snapshot'))
+    const probe = storeModule.Session.fromData(data, { mode: 'create' })
+    const event = (probe.append as unknown as (
+      type: 'doublecheck/state',
+      data: { enabled: boolean },
+      options: { ignorable: true },
+    ) => { ignorable?: boolean })('doublecheck/state', { enabled: true }, { ignorable: true })
+    return event.ignorable === true
+  } catch {
+    return false
+  }
+}
+
+let ignorableCapability: Promise<boolean> | undefined
 
 /**
  * Whether this host's `Session.append` stamps the `ignorable` envelope marker.
@@ -37,29 +74,23 @@ import type { Config, Snapshot } from './index.ts'
  * `SurfaceIntent` for surface events, so it still cannot stamp the marker.
  * 0.2.3 splits the store out of the session package: construct the detached
  * probe from array data and `Session.fromData` instead of `Session.create`.
+ * Those two store packages are first published in 0.2.3-alpha.4, so they are
+ * imported lazily inside the probe: the 0.2.2 host line does not have them,
+ * and a top-level import would make the whole plugin fail to load there
+ * (`ERR_MODULE_NOT_FOUND`) before any gate could run. `checkSessionLog` is
+ * also 0.2.3-only, so it is resolved lazily inside the probe. A missing module
+ * or export means "the capability cannot be detected", i.e. the same false
+ * answer the probe gives on any host whose append surface ignores the options
+ * bag.
  * Writing the durable state event unmarked would
  * make the session log unreadable to first-party readers — so the switch
  * command falls back to in-memory switching on any host where the probe does
  * not come back stamped.
- * @returns true when a `doublecheck/state` append comes back with the marker.
+ * @returns a promise resolving to whether a `doublecheck/state` append comes
+ *   back with the marker.
  */
-let ignorableCapability: boolean | undefined
-export function hostStampsIgnorable(): boolean {
-  if (ignorableCapability === undefined) {
-    try {
-      const id = SessionId('doublecheck-append-probe')
-      const data = new ArraySessionData(checkSessionLog(id, undefined, undefined, undefined, 'snapshot'))
-      const probe = StoreSession.fromData(data, { mode: 'create' })
-      const event = (probe.append as unknown as (
-        type: 'doublecheck/state',
-        data: { enabled: boolean },
-        options: { ignorable: true },
-      ) => { ignorable?: boolean })('doublecheck/state', { enabled: true }, { ignorable: true })
-      ignorableCapability = event.ignorable === true
-    } catch {
-      ignorableCapability = false
-    }
-  }
+export function hostStampsIgnorable(): Promise<boolean> {
+  ignorableCapability ??= detectStampsIgnorable()
   return ignorableCapability
 }
 
@@ -93,7 +124,7 @@ export interface CommandDeps {
    */
   effectiveEnabled: (session: Session) => boolean
   /** Whether the host append surface stamps `ignorable` (see {@link hostStampsIgnorable}). */
-  stampsIgnorable: () => boolean
+  stampsIgnorable: () => boolean | Promise<boolean>
   /** Record a process-local switch override when the durable write is unavailable. */
   setLocalOverride: (session: Session, enabled: boolean) => void
 }
@@ -112,10 +143,10 @@ function switchNotice(enabled: boolean, durable: boolean, prose: GuardProse): Us
  * @param deps - the guard closures the handler reads.
  * @returns the command handler for `ctx.commands.register`.
  */
-export function doublecheckHandler(deps: CommandDeps): (invocation: CommandInvocation) => CommandResult {
+export function doublecheckHandler(deps: CommandDeps): (invocation: CommandInvocation) => Promise<CommandResult> {
   const { config, snapshotOf, detection, stampsIgnorable, setLocalOverride, effectiveEnabled } = deps
   const prose = PROSE[config.language]
-  return (invocation: CommandInvocation): CommandResult => {
+  return async (invocation: CommandInvocation): Promise<CommandResult> => {
     const agent = invocation.agent
     if (agent === undefined) {
       return { kind: 'error', text: prose.commandNoAgent }
@@ -170,7 +201,7 @@ export function doublecheckHandler(deps: CommandDeps): (invocation: CommandInvoc
     // Adaptive durable write: only hosts that stamp `ignorable` may write the
     // state event; on rc.6 the options bag is ignored and an unmarked foreign
     // event would make the session log unreadable to first-party readers.
-    const durable = stampsIgnorable()
+    const durable = await stampsIgnorable()
     if (durable) {
       ;(session.append as unknown as StateAppend)('doublecheck/state', { enabled: target }, { ignorable: true })
     } else {

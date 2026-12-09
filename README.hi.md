@@ -16,7 +16,7 @@ DeepSeek Harness के लिए डिलीवरी क्वालिटी
 [इंस्टॉल करें](#तीन-चरणों-में-शुरुआत) · [कॉन्फ़िगरेशन](#कॉन्फ़िगरेशन) · [FAQ](#faq) · [简体中文](README.md) · [English](README.en.md) · [Español](README.es.md) · [Português](README.pt.md) · [हिन्दी](README.hi.md)
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-3366CC?style=flat-square&labelColor=2B3245)](LICENSE)
-[![DSH](https://img.shields.io/badge/DSH-%E2%89%A50.1.6%20%3C0.3.0-4B67B4?style=flat-square&labelColor=2B3245)](#संगतता)
+[![DSH](https://img.shields.io/badge/DSH-%E2%89%A50.2.0%20%3C0.3.0-4B67B4?style=flat-square&labelColor=2B3245)](#संगतता)
 [![npm](https://img.shields.io/npm/v/dsh-doublecheck?style=flat-square&labelColor=2B3245&color=CB3837)](https://www.npmjs.com/package/dsh-doublecheck)
 [![CI](https://img.shields.io/github/actions/workflow/status/PerryLink/dsh-doublecheck/ci.yml?branch=main&label=CI&style=flat-square&labelColor=2B3245)](https://github.com/PerryLink/dsh-doublecheck/actions/workflows/ci.yml)
 [![Node](https://img.shields.io/badge/node-%5E22.19%20%7C%7C%20%3E%3D24.9-339933?style=flat-square&labelColor=2B3245)](#संगतता)
@@ -399,7 +399,7 @@ CLI सिर्फ़ पहले से तय `GateState` को सीर�
 
 ## ज्ञात सीमाएँ
 
-- **टिकाऊ लेखन।** `/doublecheck on\|off` → `doublecheck/state` और `/gate run` → `doublecheck/gate` होस्ट की `ignorable` append सतह (rc.6 के बाद से `0.1.1-rc.2` तक) पर निर्भर हैं। जिन होस्ट पर यह सतह नहीं है (rc.6/rc.8, और `0.1.2-alpha.1` जिसने envelope हटा दिया — `0.1.2-rc.1` केवल सहेजे गए लॉग पढ़ने की संगति के लिए फ़ील्ड लौटाता है और उसे स्टैम्प नहीं कर सकता), वहाँ लेखन छूट जाता है और स्विच प्रोसेस-लोकल रहता है।
+- **टिकाऊ लेखन।** `/doublecheck on\|off` → `doublecheck/state` और `/gate run` → `doublecheck/gate` होस्ट की `ignorable` append सतह (rc.6 के बाद से `0.1.1-rc.2` तक) पर निर्भर हैं। जिन होस्ट पर यह सतह नहीं है (rc.6/rc.8, और `0.1.2-alpha.1` जिसने envelope हटा दिया — `0.1.2-rc.1` केवल सहेजे गए लॉग पढ़ने की संगति के लिए फ़ील्ड लौटाता है और उसे स्टैम्प नहीं कर सकता), वहाँ लेखन छूट जाता है और स्विच प्रोसेस-लोकल रहता है। सत्यापित `0.2.2` और `0.2.3` लाइनों में भी स्टैम्प करने वाली append सतह नहीं है, इसलिए स्विच वहाँ भी प्रोसेस-लोकल रहता है; जाँच `false` लौटाती है और प्लगइन फिर भी लोड होता है।
 0.1.2-rc.1 (2026-09-02 को अनुकूलित): सेशन envelope अपना ignorable फ़ील्ड केवल सहेजे गए लॉग पढ़ने की संगति के लिए रखता है - Session.append अब भी उसे स्टैम्प नहीं कर सकता, इसलिए ऑडिट-गेट व्यवहार अपरिवर्तित है।
 0.1.5-alpha.1 (2026-09-09 को अनुकूलित): सेशन फ़ॉर्मेट V3 टिकाऊ उप-डिस्पैच घटना `tool/code-dispatch` का नाम `tool/ptc-dispatch` कर देता है (पेलोड अपरिवर्तित; दोनों लेबल एक जैसा मोड़ते हैं)। Session.append के पास अब भी `ignorable` चैनल नहीं है, इसलिए टिकाऊ लेखन छूटता रहता है और स्विच प्रोसेस-लोकल रहता है - व्यवहार अपरिवर्तित। (इस प्रविष्टि ने जो `doublecheck-gate` settings namespace शुरू किया था वह 0.1.7-alpha.1 में हट गया, जब होस्ट ने namespace रजिस्ट्री ही हटा दी।)
 0.1.5-rc.1 (2026-09-10 को अनुकूलित): डिपेंडेंसी पिन प्रकाशित 0.1.5-rc.1 लाइन पर चले जाते हैं; कोई सीम बदलाव इस प्लगइन के व्यवहार को प्रभावित नहीं करता।
@@ -411,7 +411,7 @@ CLI सिर्फ़ पहले से तय `GateState` को सीर�
 
 ## अन्य DSH प्लगइनों के साथ इंटरऑपरेबिलिटी
 
-**DSH `0.2.0-rc.2`** (यह README जिस रनटाइम के लिए है) और 2026-10-05 को सर्वे किए गए हाई-स्टार प्लगइन सेट के सामने सत्यापित।
+नीचे दिया गया इंटरऑपरेबिलिटी सर्वेक्षण 2026-10-05 को **DSH `0.2.0-rc.2`** पर किया गया था; पैकेज `>=0.2.0-0 <0.3.0-0` का समर्थन घोषित करता है, और वर्तमान लाइन `0.2.3-alpha.4` पर सत्यापित है।
 
 यह प्लगइन अन्य प्लगइनों में **दख़ल नहीं देता**, उन व्यापक रूप से इंस्टॉल हाई-स्टार प्लगइनों में भी नहीं:
 
@@ -433,7 +433,7 @@ CLI सिर्फ़ पहले से तय `GateState` को सीर�
 
 | सतह | स्थिति |
 |---|---|
-| Harness | DeepSeek Harness `dsh-v0.2.3-alpha.4` (2026-12-05 को अनुकूलित): `Session` अब `@deepseek-ai/dsh-session-store` से आता है और append जाँच `ArraySessionData` + `Session.fromData` से बनती है; `engines.dsh` में `>=0.2.3-0 <0.3.0-0` जुड़ता है और पहले की सभी रेंज घोषित रहती हैं। |
+| Harness | DeepSeek Harness `>=0.2.0-0 <0.3.0-0` (`0.2.3-alpha.4` पर सत्यापित, 2026-12-05)। `0.2.2` लाइन भी लोड होती है: 0.2.3 में पहली बार प्रकाशित दोनों सेशन पैकेज append-क्षमता जाँच के अंदर आलसी रूप से आयात होते हैं, और मॉड्यूल न मिलने पर जाँच `false` लौटाती है (प्रोसेस-लोकल स्विच), जिससे प्लगइन लोड विफल नहीं होता। 0.2.3 पर `Session` `@deepseek-ai/dsh-session-store` से आता है और जाँच `ArraySessionData` + `Session.fromData` से बनती है। |
 | Node | `^22.19.0 \|\| >=24.9.0` |
 | प्लेटफ़ॉर्म | सभी (शुद्ध होस्ट; कोई नेटिव कोड नहीं, अपना कोई सीधा नेटवर्क अनुरोध नहीं) |
 | मॉडल | कोई भी (गार्ड स्वयं कभी मॉडल नहीं बुलाता; समीक्षक और रिव्यूअर चरण होस्ट subagent के रूप में चलते हैं) |

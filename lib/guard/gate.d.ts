@@ -150,7 +150,7 @@ export interface GateCommandDeps {
     /** Settles the durable append, the announcement, and the workspace file. */
     settleGate: (state: GateState, agent: Agent, signal: AbortSignal) => Promise<void>;
     /** Whether the host stamps the `ignorable` marker (the durable write gate). */
-    stampsIgnorable: () => boolean;
+    stampsIgnorable: () => boolean | Promise<boolean>;
     /** The optional plan-mode service (weak seam: `ctx.get('planMode')`). */
     planMode?: {
         get(agent: Agent): {

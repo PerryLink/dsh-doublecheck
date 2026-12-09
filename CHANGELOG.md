@@ -1,5 +1,16 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+
+- **Load on DSH 0.2.2 again.** `@deepseek-ai/dsh-session-data` and `@deepseek-ai/dsh-session-store` are first published in `0.2.3-alpha.4`, but `engines.dsh` still admitted the `0.2.2` line, and the top-level imports added in 0.9.38 made the plugin fail at load with `ERR_MODULE_NOT_FOUND`. The append-capability probe now imports both modules lazily; a missing module settles the probe as `false` (the process-local switch), which is the same answer the probe already gives on hosts whose append surface ignores `ignorable`. `engines.dsh` now declares the actual supported band `>=0.2.0-0 <0.3.0-0` (the old `<0.4.0-0` also admitted the incompatible 0.3 line), and the `dshWorkshop.compatibility.dshVersions` timeline records `0.2.2-rc.5`. Fixes #24.
+
+## [0.9.38] - 2026-12-05
+
+- Compatibility: declare DeepSeek Harness 0.2.3-alpha.4 support (>=0.2.3-0 <0.3.0-0 in engines.dsh and every @deepseek-ai/dsh-* peer range) and refresh README verification stamps.
+- Session migration: take `Session` from `@deepseek-ai/dsh-session-store` and build the append-capability probe from `ArraySessionData` + `Session.fromData` (0.2.3 removed `Session.create`); the lifecycle test now creates its live session through `ctx.sessions.prepare` + `enter`/`announce` instead of the removed `ctx.sessions.create`.
+
 ## [0.9.37] - 2026-11-25
 
 ### Fixed
@@ -59,15 +70,6 @@
 ### Added
 
 - **Reviewers use `subagents.startActivation` on 0.2.1+.** The adversary and gate reviewers detect the new API, require a read-only Agent Preset (`adversaryPreset` / `gate.consistency|review.preset`), and fail closed without one; alpha hosts keep the old `start()` + `toolFilter` path. This closes the functional failure where every reviewer call on 0.2.1 was rejected.
-
-All notable changes to dsh-doublecheck are recorded here, newest first.
-
-## [Unreleased]
-
-## [0.9.38] - 2026-12-05
-
-- Compatibility: declare DeepSeek Harness 0.2.3-alpha.4 support (>=0.2.3-0 <0.3.0-0 in engines.dsh and every @deepseek-ai/dsh-* peer range) and refresh README verification stamps.
-- Session migration: take `Session` from `@deepseek-ai/dsh-session-store` and build the append-capability probe from `ArraySessionData` + `Session.fromData` (0.2.3 removed `Session.create`); the lifecycle test now creates its live session through `ctx.sessions.prepare` + `enter`/`announce` instead of the removed `ctx.sessions.create`.
 
 ## [0.9.35] - 2026-11-22
 
@@ -131,9 +133,6 @@ All notable changes to dsh-doublecheck are recorded here, newest first.
 ### Changed
 
 - Correct the release date in the previous section, which was stamped with the literal string `undefined` by the release stamper. No content or behaviour change; the version is bumped only because npm will not republish an existing version.
-
-
-## [Unreleased]
 
 ## [0.9.20] - 2026-10-05
 

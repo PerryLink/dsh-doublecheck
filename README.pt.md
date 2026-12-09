@@ -16,7 +16,7 @@ O portão de qualidade de entrega para o DeepSeek Harness: duas linhas de plugin
 [Instalar](#instalação-em-três-passos) · [Configuração](#configuração) · [FAQ](#faq) · [简体中文](README.md) · [English](README.en.md) · [Español](README.es.md) · [Português](README.pt.md) · [हिन्दी](README.hi.md)
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-3366CC?style=flat-square&labelColor=2B3245)](LICENSE)
-[![DSH](https://img.shields.io/badge/DSH-%E2%89%A50.1.6%20%3C0.3.0-4B67B4?style=flat-square&labelColor=2B3245)](#compatibilidade)
+[![DSH](https://img.shields.io/badge/DSH-%E2%89%A50.2.0%20%3C0.3.0-4B67B4?style=flat-square&labelColor=2B3245)](#compatibilidade)
 [![npm](https://img.shields.io/npm/v/dsh-doublecheck?style=flat-square&labelColor=2B3245&color=CB3837)](https://www.npmjs.com/package/dsh-doublecheck)
 [![CI](https://img.shields.io/github/actions/workflow/status/PerryLink/dsh-doublecheck/ci.yml?branch=main&label=CI&style=flat-square&labelColor=2B3245)](https://github.com/PerryLink/dsh-doublecheck/actions/workflows/ci.yml)
 [![Node](https://img.shields.io/badge/node-%5E22.19%20%7C%7C%20%3E%3D24.9-339933?style=flat-square&labelColor=2B3245)](#compatibilidade)
@@ -399,7 +399,7 @@ As fases de interrogação de requisitos e de prova de testes são dobras puras,
 
 ## Limitações conhecidas
 
-- **Escritas duráveis.** `/doublecheck on\|off` → `doublecheck/state` e `/gate run` → `doublecheck/gate` viajam pela superfície de append `ignorable` do host (depois da rc.6 até `0.1.1-rc.2`). Em hosts sem essa superfície (rc.6/rc.8, e `0.1.2-alpha.1`, que removeu o envelope — `0.1.2-rc.1` restaura o campo só para compatibilidade de leitura de logs guardados e continua sem poder estampá-lo), as escritas são puladas e o interruptor fica em estado de processo.
+- **Escritas duráveis.** `/doublecheck on\|off` → `doublecheck/state` e `/gate run` → `doublecheck/gate` viajam pela superfície de append `ignorable` do host (depois da rc.6 até `0.1.1-rc.2`). Em hosts sem essa superfície (rc.6/rc.8, e `0.1.2-alpha.1`, que removeu o envelope — `0.1.2-rc.1` restaura o campo só para compatibilidade de leitura de logs guardados e continua sem poder estampá-lo), as escritas são puladas e o interruptor fica em estado de processo. As linhas `0.2.2` e `0.2.3` verificadas também não expõem uma superfície de append que estampe, então o interruptor fica em estado de processo nelas; a sonda retorna `false` e o plugin carrega mesmo assim.
 0.1.2-rc.1 (adaptado 2026-09-02): o envelope de sessão mantém o campo ignorable só para compatibilidade de leitura de logs guardados - Session.append continua sem poder estampá-lo, então o comportamento do portão de auditoria não muda.
 0.1.5-alpha.1 (adaptado 2026-11-18): o formato de sessão V3 renomeia o evento durável de subdespacho `tool/code-dispatch` para `tool/ptc-dispatch` (carga inalterada; os dois rótulos dobram igual). Session.append continua sem expor um canal `ignorable`, então as escritas duráveis seguem puladas e o interruptor segue em estado de processo - comportamento inalterado. (O namespace de settings `doublecheck-gate` que esta entrada introduziu foi removido em 0.1.7-alpha.1, quando o harness apagou o registro de namespaces.)
 0.1.5-rc.1 (adaptado 2026-09-10): os pins de dependências passam para a linha publicada 0.1.5-rc.1; nenhuma mudança de seam afeta o comportamento deste plugin.
@@ -411,7 +411,7 @@ As fases de interrogação de requisitos e de prova de testes são dobras puras,
 
 ## Interoperabilidade com outros plugins DSH
 
-Verificado contra **DSH `0.2.0-rc.2`** (o runtime para o qual este README é publicado) e o conjunto de plugins de muitas estrelas sondado em 2026-10-05.
+O levantamento de interoperabilidade abaixo foi executado contra **DSH `0.2.0-rc.2`** em 2026-10-05; o pacote declara suporte a `>=0.2.0-0 <0.3.0-0`, e a linha atual está verificada no `0.2.3-alpha.4`.
 
 Este plugin **não interfere** em outros plugins, incluindo os de muitas estrelas amplamente instalados:
 
@@ -433,7 +433,7 @@ Prova estática: `dsh-plugin-doctor` K10–K13 informa `pass` em cada verificaç
 
 | Superfície | Estado |
 |---|---|
-| Harness | DeepSeek Harness `dsh-v0.2.3-alpha.4` (adaptado 2026-12-05): `Session` vem de `@deepseek-ai/dsh-session-store` e a sonda de append é construída com `ArraySessionData` + `Session.fromData`; `engines.dsh` ganha `>=0.2.3-0 <0.3.0-0` e todos os intervalos anteriores continuam declarados. |
+| Harness | DeepSeek Harness `>=0.2.0-0 <0.3.0-0` (verificado no `0.2.3-alpha.4`, 2026-12-05). A linha `0.2.2` também carrega: os dois pacotes de sessão publicados pela primeira vez em 0.2.3 são importados de forma preguiçosa dentro da sonda de capacidade de append, e a ausência de um módulo faz a sonda retornar `false` (interruptor de processo) em vez de impedir o carregamento do plugin. No 0.2.3, `Session` vem de `@deepseek-ai/dsh-session-store` e a sonda é construída com `ArraySessionData` + `Session.fromData`. |
 | Node | `^22.19.0 \|\| >=24.9.0` |
 | Plataformas | Todas (host puro; sem código nativo, sem requisições de rede próprias) |
 | Modelo | Qualquer (a guarda nunca chama um modelo; as fases de crítico e revisor rodam como subagents do harness) |
