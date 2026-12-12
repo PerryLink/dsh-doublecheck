@@ -7,13 +7,13 @@
 
 # dsh-doublecheck
 
-Current version `0.9.38`.
+Current version `0.9.39`.
 
 **Turn "it's done" into an evidence-backed verdict: grill the requirements first, prove the test red then green, and let a four-phase gate settle deliverable or rework before the handoff.**
 
 The delivery quality gate for DeepSeek Harness: two plugin rows watch the same replayable session log and turn the grill → design → red → green → review → verify discipline loop into commands, tools, and one verdict that lands in a report.
 
-Last verified on DeepSeek Harness `dsh-v0.2.3-alpha.4` (2026-12-05).
+Last verified on DeepSeek Harness `dsh-v0.3.0-alpha.1` (2026-12-12).
 
 [Install](#three-step-setup) · [Configuration](#configuration) · [FAQ](#faq) · [简体中文](README.md) · [English](README.en.md) · [Español](README.es.md) · [Português](README.pt.md) · [हिन्दी](README.hi.md)
 

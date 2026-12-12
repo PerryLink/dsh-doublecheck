@@ -453,7 +453,7 @@ export function apply(ctx: Context, config: Config): void {
       snapshotOf,
       detection,
       effectiveEnabled: doublecheckEnabled,
-      stampsIgnorable: hostStampsIgnorable,
+      stampsIgnorable: () => hostStampsIgnorable(ctx.get('sessionData')),
       setLocalOverride: (session, enabled) => localOverrides.set(session, enabled),
     }),
   })
@@ -475,7 +475,7 @@ export function apply(ctx: Context, config: Config): void {
         state,
         agent,
         signal,
-        await hostStampsIgnorable(),
+        await hostStampsIgnorable(ctx.get('sessionData')),
       ),
       stampsIgnorable: hostStampsIgnorable,
       planMode: ctx.get('planMode') as { get(agent: import('@deepseek-ai/dsh-agent').Agent): { active?: boolean } | undefined } | undefined,

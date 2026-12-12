@@ -15,6 +15,7 @@ import { ArraySessionData } from '@deepseek-ai/dsh-session-data'
 import SessionStore from '@deepseek-ai/dsh-session-store'
 import SkillRegistry from '@deepseek-ai/dsh-skill'
 import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import { MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
 import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
 import ToolRuntime from '@deepseek-ai/dsh-tools'
 import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
@@ -57,6 +58,8 @@ function createLiveSession(ctx: Context, id: SessionId): Session {
 /** Mount the grill row over real skill/tool registries and return its fiber. */
 async function mountGrill(): Promise<{ ctx: Context; fiber: Fiber }> {
   const ctx = new Context()
+  // 0.3: the registry injects sessionData; mount the provider first.
+  await ctx.plugin(MemorySessionDataService)
   await ctx.plugin(SessionProjectionRegistry)
   await ctx.plugin(SystemPrompt)
   await ctx.plugin(SkillRegistry)

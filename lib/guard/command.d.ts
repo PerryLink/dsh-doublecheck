@@ -42,7 +42,7 @@ import type { Config, Snapshot } from './index.js';
  * @returns a promise resolving to whether a `doublecheck/state` append comes
  *   back with the marker.
  */
-export declare function hostStampsIgnorable(): Promise<boolean>;
+export declare function hostStampsIgnorable(sessionData?: import('@deepseek-ai/dsh-session-data').SessionDataService): Promise<boolean>;
 /**
  * The session's doublecheck master switch: the last `doublecheck/state` event,
  * or the configured default when none is on record.

@@ -32,8 +32,11 @@ import type { Config, Snapshot } from './index.ts'
  * @returns a promise resolving to whether a detached `doublecheck/state`
  *   append comes back stamped.
  */
-async function detectStampsIgnorable(): Promise<boolean> {
+async function detectStampsIgnorable(sessionData?: import('@deepseek-ai/dsh-session-data').SessionDataService): Promise<boolean> {
   try {
+    // 0.3 binds array data to the mounted sessionData service; without one the
+    // detached probe cannot be constructed, so the capability reads as absent.
+    if (sessionData === undefined) return false
     const [sessionModule, dataModule, storeModule] = await Promise.all([
       import('@deepseek-ai/dsh-session'),
       import('@deepseek-ai/dsh-session-data'),
@@ -49,7 +52,7 @@ async function detectStampsIgnorable(): Promise<boolean> {
     const buildLog = sessionModule.checkSessionLog as typeof sessionModule.checkSessionLog | undefined
     if (buildLog === undefined) return false
     const id = SessionId('doublecheck-append-probe')
-    const data = new dataModule.ArraySessionData(buildLog(id, undefined, undefined, undefined, 'snapshot'))
+    const data = new dataModule.ArraySessionData(buildLog(id, undefined, undefined, undefined, 'snapshot'), sessionData)
     const probe = storeModule.Session.fromData(data, { mode: 'create' })
     const event = (probe.append as unknown as (
       type: 'doublecheck/state',
@@ -89,8 +92,8 @@ let ignorableCapability: Promise<boolean> | undefined
  * @returns a promise resolving to whether a `doublecheck/state` append comes
  *   back with the marker.
  */
-export function hostStampsIgnorable(): Promise<boolean> {
-  ignorableCapability ??= detectStampsIgnorable()
+export function hostStampsIgnorable(sessionData?: import('@deepseek-ai/dsh-session-data').SessionDataService): Promise<boolean> {
+  ignorableCapability ??= detectStampsIgnorable(sessionData)
   return ignorableCapability
 }
 

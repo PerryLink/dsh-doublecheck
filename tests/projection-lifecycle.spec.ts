@@ -13,6 +13,7 @@
 import { Context, Service } from '@deepseek-ai/cordis'
 import type { SessionEvent } from '@deepseek-ai/dsh-session'
 import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import { MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
 import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
 import ToolRuntime from '@deepseek-ai/dsh-tools'
 import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
@@ -187,6 +188,8 @@ describe('doublecheck projection registration lifecycle', () => {
 describe('doublecheck projection against the real 0.2.2 registry', () => {
   it('awaits the asynchronous handle and releases the key on dispose', async () => {
     const ctx = new Context()
+    // 0.3: the registry injects sessionData; mount the provider first.
+    await ctx.plugin(MemorySessionDataService)
     await ctx.plugin(SessionProjectionRegistry)
     await ctx.plugin(SystemPrompt)
     await ctx.plugin(ToolRuntime)

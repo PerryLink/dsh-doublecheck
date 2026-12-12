@@ -3,6 +3,7 @@ packages:
 allowBuilds:
   # esbuild's install script restores its platform binary (vitest dependency).
   esbuild: true
+  koffi: true
 minimumReleaseAgeExclude:
   # The harness publishes the whole rc wave at once; exact-pinned peers would
   # otherwise keep every fresh install red for the first 24h of each release.

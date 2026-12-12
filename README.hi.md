@@ -11,7 +11,7 @@
 
 DeepSeek Harness के लिए डिलीवरी क्वालिटी गेट: दो प्लगइन पंक्तियाँ उसी दोबारा चलाए जा सकने वाले सेशन लॉग को देखती हैं और grill → design → red → green → review → verify अनुशासन-चक्र को कमांड, टूल और एक ऐसे फ़ैसले में बदल देती हैं जो रिपोर्ट में दर्ज होता है।
 
-अंतिम सत्यापन: DeepSeek Harness `dsh-v0.2.3-alpha.4` (2026-12-05).
+अंतिम सत्यापन: DeepSeek Harness `dsh-v0.3.0-alpha.1` (2026-12-12).
 
 [इंस्टॉल करें](#तीन-चरणों-में-शुरुआत) · [कॉन्फ़िगरेशन](#कॉन्फ़िगरेशन) · [FAQ](#faq) · [简体中文](README.md) · [English](README.en.md) · [Español](README.es.md) · [Português](README.pt.md) · [हिन्दी](README.hi.md)
 

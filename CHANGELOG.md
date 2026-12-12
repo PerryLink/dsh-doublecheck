@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.9.39] - 2026-12-12
+
+- Compatibility: verify against DeepSeek Harness 0.3.0-alpha.1 and refresh the five-language README verification stamps; declared ranges are aligned to 0.3.0-alpha.1 (engines.dsh/peers only gain >=0.3.0-0 <0.4.0-0 where the previous range did not already admit it).
+
 ### Fixed
 
 - **A stopped or promoted test run is no longer green.** `testOutcome` treated any output without a failure marker as a pass, so a run the human stopped (`[stopped: reason]`) or the host moved to a background job (`[still running after Nms; moved to background job ID]`) was counted as green test evidence. Both now classify as undecidable — the run never settled — and the exit marker is anchored to the final line the host appends (`parseExitStatus` anchors `$` there) instead of the first `[exit code: N]` in the body, so a test that prints `[exit code: 0]` in its own output can no longer overrule the host's trailing `[exit code: 1]`. Timeouts and signal kills stay red; a marker-less finished run keeps its existing pass semantics.

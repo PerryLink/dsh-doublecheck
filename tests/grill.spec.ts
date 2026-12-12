@@ -3,6 +3,7 @@ import { Context, Service } from '@deepseek-ai/cordis'
 import { CallId } from './call-id.ts'
 import SkillRegistry from '@deepseek-ai/dsh-skill'
 import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import { MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
 import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
 import ToolRuntime from '@deepseek-ai/dsh-tools'
 import type { ToolRunContext } from '@deepseek-ai/dsh-tools'
@@ -33,6 +34,8 @@ interface SetupOptions {
 
 async function setup(options: SetupOptions = {}, configOverrides: Partial<grillModule.Config> = {}) {
   const ctx = new Context()
+  // 0.3: the registry injects sessionData; mount the provider first.
+  await ctx.plugin(MemorySessionDataService)
   await ctx.plugin(SessionProjectionRegistry)
   await ctx.plugin(SystemPrompt)
   await ctx.plugin(SkillRegistry)

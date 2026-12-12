@@ -5,6 +5,7 @@ import { CallId } from './call-id.ts'
 import type { Session, SessionEvent } from '@deepseek-ai/dsh-session'
 import { SessionId } from '@deepseek-ai/dsh-session'
 import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import { MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
 import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
 import { defineTool, ToolRuntime } from '@deepseek-ai/dsh-tools'
 import type { PreToolDecision, ToolExecution } from '@deepseek-ai/dsh-tools'
@@ -58,6 +59,8 @@ interface SetupOptions {
 
 async function setup(config: guardModule.Config = fullConfig(), options: SetupOptions = {}) {
   const ctx = new Context()
+  // 0.3: the registry injects sessionData; mount the provider first.
+  await ctx.plugin(MemorySessionDataService)
   await ctx.plugin(SessionProjectionRegistry)
   await ctx.plugin(SystemPrompt)
   await ctx.plugin(ToolRuntime)
@@ -282,6 +285,8 @@ describe('doublecheck-guard', () => {
     ]
     for (const config of cases) {
       const ctx = new Context()
+      // 0.3: the registry injects sessionData; mount the provider first.
+      await ctx.plugin(MemorySessionDataService)
       await ctx.plugin(SessionProjectionRegistry)
       await ctx.plugin(SystemPrompt)
       await ctx.plugin(ToolRuntime)
