@@ -3,7 +3,7 @@
 // configuration-table key. Section headings may be translated; the English
 // file is the source of truth.
 //
-// File list after the dotted-name migration: `README.en.md` is the English
+// File list after the dotted-name migration: `README-en.md` is the English
 // source and `README.md` is the Chinese main page. The dotted es/pt/hi siblings
 // are updated in the same commit but are not gated here — listing them would
 // re-open the package.json `files[]` sync this gate does not own.
@@ -12,7 +12,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)))
-const FILES = ['README.en.md', 'README.md']
+const FILES = ['README-en.md', 'README.md']
 const INSTALL_COMMAND = 'dsh plugin --profile web add dsh-doublecheck'
 
 const failures = []
