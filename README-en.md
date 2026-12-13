@@ -7,7 +7,7 @@
 
 # dsh-doublecheck
 
-Current version `0.9.41`.
+Current version `0.9.42`.
 
 **Turn "it's done" into an evidence-backed verdict: grill the requirements first, prove the test red then green, and let a four-phase gate settle deliverable or rework before the handoff.**
 
@@ -171,9 +171,9 @@ Red lights are failed checks (a missing spec, a failing latest run, coverage bel
 
 ## Examples
 
-![dsh-doublecheck: real terminal run](https://raw.githubusercontent.com/PerryLink/dsh-doublecheck/main/docs/assets/dsh-doublecheck-demo.gif)
+![dsh-doublecheck: illustrative terminal-output render](https://raw.githubusercontent.com/PerryLink/dsh-doublecheck/main/docs/assets/dsh-doublecheck-demo.gif)
 
-*Animated replay of a real run recorded in this repository.*
+*Illustrative mockup: animated frames rendered from the real command output in this repository (not a screenshot).*
 
 These are the plugin's real entry points; install once, then call one.
 

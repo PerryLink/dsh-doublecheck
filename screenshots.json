@@ -3,12 +3,14 @@
     "path": "docs/assets/dsh-doublecheck-hero.png",
     "kind": "hero",
     "alt": "dsh-doublecheck terminal output",
-    "caption": "Real dsh-doublecheck test run; 242 tests passed."
+    "caption": "Illustrative mockup: rendered from dsh-doublecheck test run; 242 tests passed.",
+    "illustrative": true
   },
   {
     "path": "docs/assets/dsh-doublecheck-demo.gif",
     "kind": "demo",
     "alt": "Animated dsh-doublecheck terminal session",
-    "caption": "The same run, assembled line by line."
+    "caption": "Illustrative mockup: The same run, assembled line by line.",
+    "illustrative": true
   }
 ]

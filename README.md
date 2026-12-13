@@ -7,7 +7,7 @@
 
 # dsh-doublecheck
 
-当前版本 `0.9.41`。
+当前版本 `0.9.42`。
 
 **把交付从「自称完成」变成有证据的裁决：需求先拷问，测试先红后绿，交接之前由四阶段门禁给出可交付 / 返工。**
 
@@ -40,9 +40,9 @@ dsh plugin --profile <name> add dsh-doublecheck
 
 ## 它是什么
 
-![dsh-doublecheck 真实终端运行](https://raw.githubusercontent.com/PerryLink/dsh-doublecheck/main/docs/assets/dsh-doublecheck-demo.gif)
+![dsh-doublecheck 终端输出示意渲染](https://raw.githubusercontent.com/PerryLink/dsh-doublecheck/main/docs/assets/dsh-doublecheck-demo.gif)
 
-*本仓库一次真实运行的动图回放。*
+*示意动图（Illustrative mockup）：由本仓库真实命令输出渲染的示意帧，不是真实截图。*
 
 `dsh-doublecheck` 装进来的不是一段提示词，而是两个插件行：`doublecheck-grill` 把需求拷问清楚并落成 spec，`doublecheck-guard` 在改动、测试与交接的每个边界上把关。两者读的是同一份持久会话日志——恢复、分叉、重启之后，它们看到的证据完全一样。
 

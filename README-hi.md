@@ -49,9 +49,9 @@ dsh plugin --profile <name> add dsh-doublecheck
   <img src="https://raw.githubusercontent.com/PerryLink/dsh-doublecheck/main/docs/assets/dsh-doublecheck-flow-v5-light.svg" width="100%" alt="dsh-doublecheck की संरचना: बाईं ओर टिकाऊ सेशन लॉग — tool/call, tool/result, user/message, autoReview/verdict, dsh-eval report तथा doublecheck/state, doublecheck/gate — चार चरण-पंक्तियों को खिलाता है: requirements और tests बिना किसी मॉडल कॉल के नियतात्मक रूप से मोड़े जाते हैं, consistency और review प्रत्येक एक केवल-पढ़ने वाला समीक्षक चलाते हैं; केवल विफल जाँच निर्णय-पथ में जाती है, चेतावनियाँ और छूटे हुए कभी उसे नहीं बदलते, और नीचे gate-report.md, gate-report.json, CI निकास कोड और सीमित एक-पंक्ति प्रोजेक्शन दिए गए हैं">
 </picture>
 
-![dsh-doublecheck का असली टर्मिनल रन](https://raw.githubusercontent.com/PerryLink/dsh-doublecheck/main/docs/assets/dsh-doublecheck-demo.gif)
+![dsh-doublecheck का इलस्ट्रेटिव टर्मिनल-आउटपुट रेंडर](https://raw.githubusercontent.com/PerryLink/dsh-doublecheck/main/docs/assets/dsh-doublecheck-demo.gif)
 
-*इस रिपॉज़िटरी में दर्ज असली रन का एनिमेटेड रीप्ले।*
+*इलस्ट्रेटिव मॉकअप: इस रिपॉज़िटरी में असली कमांड आउटपुट से रेंडर किए गए एनिमेटेड फ़्रेम (स्क्रीनशॉट नहीं)।*
 
 ## तीन चरणों में शुरुआत
 
