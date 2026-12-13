@@ -432,7 +432,7 @@ Evidencia estática: `dsh-plugin-doctor` K10–K13 informa `pass` en cada compro
 
 | Superficie | Estado |
 |---|---|
-| Harness | DeepSeek Harness `>=0.2.2-0 <0.3.0` (verificado en `0.2.3-alpha.4`, 2026-12-05). La línea `0.2.2` también carga: los dos paquetes de sesión publicados por primera vez en 0.2.3 se importan de forma diferida dentro de la sonda de capacidad de append, y la ausencia de un módulo hace que la sonda devuelva `false` (interruptor de proceso) en lugar de impedir la carga del plugin. En 0.2.3, `Session` proviene de `@deepseek-ai/dsh-session-store` y la sonda se construye con `ArraySessionData` + `Session.fromData`. |
+| Harness | DeepSeek Harness `>=0.2.2-0 <0.3.0` (verificado en `dsh-v0.3.0-rc.1`, 2026-12-12). La línea `0.2.2` también carga: los dos paquetes de sesión publicados por primera vez en 0.2.3 se importan de forma diferida dentro de la sonda de capacidad de append, y la ausencia de un módulo hace que la sonda devuelva `false` (interruptor de proceso) en lugar de impedir la carga del plugin. En 0.2.3, `Session` proviene de `@deepseek-ai/dsh-session-store` y la sonda se construye con `ArraySessionData` + `Session.fromData`. |
 | Node | `^24.22.3 \|\| >=26.13.1` |
 | Plataformas | Todas (host puro; sin código nativo, sin peticiones de red propias) |
 | Modelo | Cualquiera (la guarda nunca llama a un modelo; las fases de crítico y revisor corren como subagents del harness) |

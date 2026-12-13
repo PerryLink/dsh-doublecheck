@@ -434,7 +434,7 @@ profile patch 覆盖示例：
 
 | 方面 | 状态 |
 |---|---|
-| Harness | DeepSeek Harness `>=0.2.2-0 <0.3.0`（2026-12-05 在 `0.2.3-alpha.4` 上核验）。`0.2.2` 线同样可加载：两个仅 0.2.3 才发布的会话包改为在 append 能力探针内部懒加载，模块缺失时探针返回 `false`（开关保持进程内），不会导致插件加载失败。0.2.3 上 `Session` 来自 `@deepseek-ai/dsh-session-store`，探针用 `ArraySessionData` + `Session.fromData` 构造。 |
+| Harness | DeepSeek Harness `>=0.2.2-0 <0.3.0`（2026-12-12 在 `dsh-v0.3.0-rc.1` 上核验）。`0.2.2` 线同样可加载：两个仅 0.2.3 才发布的会话包改为在 append 能力探针内部懒加载，模块缺失时探针返回 `false`（开关保持进程内），不会导致插件加载失败。0.2.3 上 `Session` 来自 `@deepseek-ai/dsh-session-store`，探针用 `ArraySessionData` + `Session.fromData` 构造。 |
 | Node | `^24.22.3 \|\| >=26.13.1` |
 | 平台 | 全部（纯宿主；无原生代码，自身不发起网络请求） |
 | 模型 | 任意（守卫本身从不调用模型；批评者与评审者阶段作为宿主 subagent 运行） |

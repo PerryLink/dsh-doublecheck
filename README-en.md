@@ -434,7 +434,7 @@ Static evidence: `dsh-plugin-doctor` K10–K13 report `pass` for every check on 
 
 | Surface | Status |
 |---|---|
-| Harness | DeepSeek Harness `>=0.2.2-0 <0.3.0` (verified on `0.2.3-alpha.4`, 2026-12-05). The `0.2.2` line loads too: the two session packages first published in 0.2.3 are imported lazily inside the append-capability probe, and a missing module settles the probe as `false` (process-local switch) instead of failing plugin load. On 0.2.3, `Session` comes from `@deepseek-ai/dsh-session-store` and the probe is built with `ArraySessionData` + `Session.fromData`. |
+| Harness | DeepSeek Harness `>=0.2.2-0 <0.3.0` (verified on `dsh-v0.3.0-rc.1`, 2026-12-12). The `0.2.2` line loads too: the two session packages first published in 0.2.3 are imported lazily inside the append-capability probe, and a missing module settles the probe as `false` (process-local switch) instead of failing plugin load. On 0.2.3, `Session` comes from `@deepseek-ai/dsh-session-store` and the probe is built with `ArraySessionData` + `Session.fromData`. |
 | Node | `^24.22.3 \|\| >=26.13.1` |
 | Platforms | All (pure host; no native code, no direct network requests of its own) |
 | Model | Any (the guard itself never calls a model; the critic and reviewer phases run as harness subagents) |
