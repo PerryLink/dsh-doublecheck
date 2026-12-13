@@ -14,5 +14,47 @@
     "gifSeconds": 4
   },
   "illustrative": true,
-  "illustrativeNote": "Images are illustrative mockups rendered from real command output, not screenshots."
+  "illustrativeNote": "Images under docs/assets labelled illustrative are mockups rendered from real command output. The hero image is now a REAL tool-result-card screenshot captured by the toolview pipeline (00-live/fleet-2026-12-13/assets/toolview-capture/README.md): a fixture session built from the tool's real output, rendered by the live DSH dsh-v0.3.0-rc.1 Web UI and captured with Playwright.",
+  "realCaptures": [
+    {
+      "path": "docs/assets/dsh-doublecheck-tool-card-2026-12-13.png",
+      "kind": "tool-result-card",
+      "real": true,
+      "illustrative": false,
+      "dsh_version": "dsh-v0.3.0-rc.1",
+      "captured_at": "2026-12-13T13:56:51.889Z",
+      "viewport": "1440x900",
+      "browser": "Chromium headless 149.0.7827.55 via Playwright 1.61.1 (--no-sandbox)",
+      "session_id": "toolview-doublecheck-20261213",
+      "session_fixture": "00-live/fleet-2026-12-13/assets/toolview-capture/fixtures-t/toolview-doublecheck-20261213/session.v4.jsonl",
+      "tool": "doublecheck_skills",
+      "spec_fixture": "00-live/fleet-2026-12-13/assets/toolview-capture/fixtures-t/spec-dsh-doublecheck.json",
+      "session_builder": "make-session.mjs (validate via shipped v4 reader restoreReleasedV4Artifact, then write session.v4.jsonl under an isolated DSH_HOME)",
+      "generation_command": "DSH_HOME=<isolated> dsh web --no-open --port <p>  # then node fixtures-t/scripts/capture-real.mjs <token-url-file> toolview-doublecheck-20261213 doublecheck_skills docs/assets/dsh-doublecheck-tool-card-2026-12-13.png capture-facts.json",
+      "pipeline_doc": "00-live/fleet-2026-12-13/assets/toolview-capture/README.md",
+      "input_construction": "The tool call takes no arguments ({}). It is executed through the shipped `doublecheck_skills` tool registered by the real grill row apply(); skill listing/loading goes through the package's own BundledSkillProvider over the repo's skills/ directory. The output is the tool's real render() text.",
+      "selectors": {
+        "tool_card": "[data-tool=\"doublecheck_skills\"]",
+        "card_state_ok": "[data-tool=\"doublecheck_skills\"][data-state=\"ok\"]",
+        "expand_turn_process": "button[data-turn-process]",
+        "expand_tool_group": "button[data-process-activity]",
+        "expand_card": "[data-tool=\"doublecheck_skills\"] [data-disclosure-row]"
+      },
+      "assertions": [
+        "the fixture session declares exactly 1 tool call; the capture targets its single [data-tool=\"doublecheck_skills\"] card",
+        "card data-state == \"ok\" (data-variant \"others\")",
+        "card innerText contains \"doublecheck_skills\" and the empty input {}",
+        "output section is the tool's real render() text listing the four bundled discipline skills (delivery-proof, delivery-review, grill-requirements, red-green-tdd) with their when-to-use descriptions",
+        "the same fixture session carries the real render output verbatim",
+        "zero page errors; viewport 1440x900; PNG <= 400 KB"
+      ],
+      "image_sha256": "8436791712d697f76a06b73938674d677721c3e3d8793e24993f0e46984a272a",
+      "image_bytes": 108838,
+      "session_fixture_sha256": "80390b97c8e8047517bc3bb99ac8dcf9a64ebce982059e6883020b1795b707ca",
+      "spec_sha256": "d94fcfd7a685a5d687c7ff16d02d6a78df4c55a18f7588953e2b8ca39c8aef82",
+      "alt": "dsh-doublecheck real tool-result card: the doublecheck_skills call expanded in the DeepSeek Harness Web UI, showing its input arguments and the tool's genuine built-in discipline-skill catalog (four skills: delivery-proof / delivery-review / grill-requirements / red-green-tdd, each with its when-to-use description)",
+      "caption": "Real screenshot (2026-12-13, DSH <code>dsh-v0.3.0-rc.1</code>): the Web UI rendering of the <code>doublecheck_skills</code> tool result — the input is the four discipline skills bundled under the repo's `skills/` and the output is the tool's genuine built-in discipline-skill catalog (four skills: delivery-proof / delivery-review / grill-requirements / red-green-tdd, each with its when-to-use description). The session is a fixture built from the real tool output and loaded by the host, not a mockup."
+    }
+  ],
+  "heroRealCapture": "docs/assets/dsh-doublecheck-tool-card-2026-12-13.png"
 }

@@ -1,13 +1,12 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PerryLink/dsh-doublecheck/main/docs/assets/dsh-doublecheck-hero-zh-dark.webp">
-  <img src="https://raw.githubusercontent.com/PerryLink/dsh-doublecheck/main/docs/assets/dsh-doublecheck-hero-zh-light.webp" width="100%" alt="dsh-doublecheck 配图：左侧是插件名与「先证后交」；右侧是一次 /gate run 定下的交付报告——需求拷问 6/6 通过，测试证据因覆盖率 61% 低于 80% 下限亮红灯，实现一致性只有一条 minor 警告、不翻转裁决，最终裁决为 rework（1 个红灯）">
-</picture>
+<img src="https://raw.githubusercontent.com/PerryLink/dsh-doublecheck/main/docs/assets/dsh-doublecheck-tool-card-2026-12-13.png" width="100%" alt="dsh-doublecheck 真实工具结果卡片：DeepSeek Harness Web UI 中 doublecheck_skills 工具调用展开后的输入参数与工具真实返回的内置纪律 skill 目录（四项：delivery-proof / delivery-review / grill-requirements / red-green-tdd，各含何时使用的说明）">
+
+<sub>真实截图（2026-12-13，DSH <code>dsh-v0.3.0-rc.1</code>）：Web UI 对 <code>doublecheck_skills</code> 工具结果的真实渲染——输入为仓内 `skills/` 内置的四项纪律 skill，输出是工具真实返回的内置纪律 skill 目录（四项：delivery-proof / delivery-review / grill-requirements / red-green-tdd，各含何时使用的说明）。会话由真实工具输出构造成 fixture 再交给宿主读取并渲染，非示意图。</sub>
 
 # dsh-doublecheck
 
-当前版本 `0.9.42`。
+当前版本 `0.9.43`。
 
 **把交付从「自称完成」变成有证据的裁决：需求先拷问，测试先红后绿，交接之前由四阶段门禁给出可交付 / 返工。**
 
@@ -464,6 +463,8 @@ pnpm run test:coverage   # vitest run --coverage
 pnpm run pack:check      # build + 打包 tarball
 pnpm run check:readmes   # 五语 README 一致性门禁
 ```
+
+README 的 hero 已换成**真实工具结果截图** `docs/assets/dsh-doublecheck-tool-card-2026-12-13.png`：`doublecheck_skills` 在仓内 `skills/` 内置的四项纪律 skill上真实运行（本地执行 `tool.execute()` + `tool.output.render()`；输入与 provider 回答取自仓内测试夹具或内置资源，构造说明记在同目录 `capture.json`），其输出经 `make-session.mjs` 构造成宿主校验通过的 v4 会话 fixture，再由隔离 `DSH_HOME` 中的 DSH dsh-v0.3.0-rc.1 Web UI 渲染并用 Playwright 截图（2026-12-13；采集管线见 [`00-live/fleet-2026-12-13/assets/toolview-capture/README.md`](https://github.com/PerryLink/deepseek-community-hub/blob/main/00-live/fleet-2026-12-13/assets/toolview-capture/README.md)）。程序生成的旧 hero、流程图与演示图保留在 `docs/assets/` 供外链使用，均为示意图。
 
 `lib/` 是刻意提交的：git 安装渠道无需构建即可解析本包，源码改动后请重新 `pnpm run build` 并一并提交。README 的配图由 [`scripts/gen-readme-assets.py`](scripts/gen-readme-assets.py) 程序化生成：hero 横幅用 Pillow 画成中/英 × 深/浅四版 WebP，结构图用手写 SVG 画成 flow-v5 深/浅两版；脚本可重复执行、幂等覆盖。旧的单版流程图与演示图保留在 `docs/assets/` 供外链使用，README 只引用新的 hero 与 flow-v5。
 

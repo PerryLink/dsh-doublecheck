@@ -1,9 +1,8 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PerryLink/dsh-doublecheck/main/docs/assets/dsh-doublecheck-hero-en-dark.webp">
-  <img src="https://raw.githubusercontent.com/PerryLink/dsh-doublecheck/main/docs/assets/dsh-doublecheck-hero-en-light.webp" width="100%" alt="dsh-doublecheck: बाईं ओर नाम और Prove it first शीर्षक; दाईं ओर वह रिपोर्ट जो /gate run तय करता है — ज़रूरतें 6/6 पास, टेस्ट लाल हैं क्योंकि कवरेज 61% है जबकि न्यूनतम 80% है, consistency में केवल एक मामूली चेतावनी है जो फ़ैसला नहीं बदलती, और अंतिम फ़ैसला एक लाल मद के साथ rework है">
-</picture>
+<img src="https://raw.githubusercontent.com/PerryLink/dsh-doublecheck/main/docs/assets/dsh-doublecheck-tool-card-2026-12-13.png" width="100%" alt="dsh-doublecheck का वास्तविक टूल-परिणाम कार्ड: DeepSeek Harness Web UI में doublecheck_skills कॉल खुला हुआ, उसके इनपुट आर्ग्युमेंट और अंतर्निहित अनुशासन-स्किल सूची (चार: delivery-proof / delivery-review / grill-requirements / red-green-tdd, प्रत्येक के साथ कब उपयोग करें का विवरण)">
+
+<sub>वास्तविक स्क्रीनशॉट (2026-12-13, DSH <code>dsh-v0.3.0-rc.1</code>): <code>doublecheck_skills</code> टूल-परिणाम का Web UI रेंडर — इनपुट रिपॉज़िटरी की `skills/` में बंडल चार अनुशासन skill है और आउटपुट अंतर्निहित अनुशासन-स्किल सूची (चार: delivery-proof / delivery-review / grill-requirements / red-green-tdd, प्रत्येक के साथ कब उपयोग करें का विवरण)। सत्र वास्तविक टूल-आउटपुट से बनाए fixture से लोड हुआ, कोई mockup नहीं।</sub>
 
 # dsh-doublecheck
 
@@ -462,6 +461,8 @@ pnpm run test:coverage   # vitest run --coverage
 pnpm run pack:check      # build + tarball पैक
 pnpm run check:readmes   # पाँच भाषाओं के README की संगति जाँच
 ```
+
+README का hero अब **वास्तविक टूल-परिणाम स्क्रीनशॉट** है, `docs/assets/dsh-doublecheck-tool-card-2026-12-13.png`: `doublecheck_skills` रिपॉज़िटरी की `skills/` में बंडल चार अनुशासन skill पर वास्तव में चलाया गया (स्थानीय रूप से `tool.execute()` + `tool.output.render()`; इनपुट और provider उत्तर रिपॉज़िटरी के टेस्ट fixtures या बंडल संसाधनों से हैं, और इनपुट निर्माण पास के `capture.json` में दर्ज है); इसका आउटपुट `make-session.mjs` से होस्ट द्वारा सत्यापित v4 सत्र fixture बनाया गया, अलग `DSH_HOME` में DSH dsh-v0.3.0-rc.1 Web UI ने उसे रेंडर किया और Playwright से स्क्रीनशॉट लिया गया (2026-12-13; कैप्चर पाइपलाइन: [`00-live/fleet-2026-12-13/assets/toolview-capture/README.md`](https://github.com/PerryLink/deepseek-community-hub/blob/main/00-live/fleet-2026-12-13/assets/toolview-capture/README.md))। पुराने प्रोग्रामेटिक hero, फ़्लो डायग्राम और डेमो चित्र बाहरी लिंक के लिए `docs/assets/` में बने रहते हैं और इलस्ट्रेटिव mockups ही हैं।
 
 `lib/` जान-बूझकर कमिट है: git इंस्टॉल चैनल पैकेज को बिना build चरण के हल करता है, इसलिए सोर्स बदलने के बाद `pnpm run build` से दोबारा बनाकर बनी ट्री भी कमिट करें। README की तस्वीरें [`scripts/gen-readme-assets.py`](scripts/gen-readme-assets.py) से प्रोग्रामेटिक रूप से बनती हैं: hero बैनर Pillow से (zh/en × हल्का/गहरा WebP) और संरचना चित्र हाथ से लिखे SVG से (flow-v5, हल्का/गहरा), इसलिए स्क्रिप्ट बिना जोखिम दोबारा चलाई जा सकती है और idempotent ढंग से ओवरराइट करती है। पुराना एकल-स्किन फ़्लो चित्र और डेमो छवियाँ बाहरी लिंक के लिए `docs/assets/` में बनी रहती हैं; README केवल नए hero और flow-v5 को संदर्भित करते हैं।
 

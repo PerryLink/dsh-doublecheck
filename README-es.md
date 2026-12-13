@@ -1,9 +1,8 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PerryLink/dsh-doublecheck/main/docs/assets/dsh-doublecheck-hero-en-dark.webp">
-  <img src="https://raw.githubusercontent.com/PerryLink/dsh-doublecheck/main/docs/assets/dsh-doublecheck-hero-en-light.webp" width="100%" alt="dsh-doublecheck: el nombre y el titular Prove it first a la izquierda; a la derecha, el informe que fija un /gate run — los requisitos pasan 6/6, las pruebas están en rojo porque la cobertura es del 61% frente a un mínimo del 80%, la consistencia solo tiene un aviso menor que no cambia el veredicto, y el veredicto final es rework con un elemento en rojo">
-</picture>
+<img src="https://raw.githubusercontent.com/PerryLink/dsh-doublecheck/main/docs/assets/dsh-doublecheck-tool-card-2026-12-13.png" width="100%" alt="Tarjeta real del resultado de dsh-doublecheck: la llamada doublecheck_skills expandida en la interfaz web de DeepSeek Harness, con sus argumentos de entrada y el catálogo de skills de disciplina incluidas (cuatro: delivery-proof / delivery-review / grill-requirements / red-green-tdd, cada una con su descripción de cuándo usarla)">
+
+<sub>Captura real (2026-12-13, DSH <code>dsh-v0.3.0-rc.1</code>): representación de la interfaz web del resultado de <code>doublecheck_skills</code> — la entrada es las cuatro skills de disciplina incluidas en `skills/` del repositorio y la salida es catálogo de skills de disciplina incluidas (cuatro: delivery-proof / delivery-review / grill-requirements / red-green-tdd, cada una con su descripción de cuándo usarla). La sesión es un fixture construido a partir de la salida real de la herramienta y cargado por el host, no un mockup.</sub>
 
 # dsh-doublecheck
 
@@ -462,6 +461,8 @@ pnpm run test:coverage   # vitest run --coverage
 pnpm run pack:check      # build + empaquetar el tarball
 pnpm run check:readmes   # puerta de consistencia de los README en cinco idiomas
 ```
+
+El hero del README es ahora una **captura real de la tarjeta de resultado de la herramienta**, `docs/assets/dsh-doublecheck-tool-card-2026-12-13.png`: `doublecheck_skills` se ejecutó de verdad sobre las cuatro skills de disciplina incluidas en `skills/` del repositorio (ejecución local de `tool.execute()` + `tool.output.render()`; las entradas y respuestas de los proveedores vienen de fixtures del repositorio o recursos incluidos, y la construcción de la entrada está registrada en el `capture.json` contiguo); su salida se convirtió con `make-session.mjs` en una sesión fixture v4 validada por el host, la renderizó la interfaz web de DSH dsh-v0.3.0-rc.1 en un `DSH_HOME` aislado y se capturó con Playwright (2026-12-13; tubería de captura: [`00-live/fleet-2026-12-13/assets/toolview-capture/README.md`](https://github.com/PerryLink/deepseek-community-hub/blob/main/00-live/fleet-2026-12-13/assets/toolview-capture/README.md)). Los banners hero antiguos generados, el diagrama de flujo y las imágenes de demostración permanecen en `docs/assets/` para enlaces externos y siguen siendo mockups ilustrativos.
 
 `lib/` se compromete a propósito: el canal de instalación git resuelve el paquete sin paso de build, así que reconstruye con `pnpm run build` y confirma el árbol regenerado tras cambiar el código fuente. Las imágenes del README las genera programáticamente [`scripts/gen-readme-assets.py`](scripts/gen-readme-assets.py): Pillow dibuja el banner hero (zh/en × claro/oscuro, WebP) y un SVG escrito a mano dibuja el diagrama de estructura (flow-v5, claro/oscuro), así que el script se puede volver a ejecutar sin riesgo y sobrescribe de forma idempotente. El diagrama de flujo antiguo de una sola piel y las imágenes de demostración se conservan en `docs/assets/` para enlaces externos; los README solo referencian el nuevo hero y flow-v5.
 

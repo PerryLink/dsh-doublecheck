@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [0.9.43] - 2026-12-13
+
+### Changed
+
+- Docs: the five-language README hero is now a **real tool-result-card screenshot** instead of an illustrative banner — `docs/assets/dsh-doublecheck-tool-card-2026-12-13.png`, captured with Playwright from the live DeepSeek Harness `dsh-v0.3.0-rc.1` Web UI rendering a fixture session whose tool result is this package's genuine `doublecheck_skills` output: the catalog of the four bundled discipline skills (delivery-proof, delivery-review, grill-requirements, red-green-tdd) served by its own `skills/` directory. `capture.json` and `screenshots.json` now record the capture as `real: true` together with the session fixture, generation command, selectors, assertions and sha256. README version lines synced to 0.9.43. The generated hero/flow/demo images stay in docs/assets as illustrative mockups. No code/API change.
+
 ## [0.9.42] - 2026-12-13
 
 ### Changed
