@@ -32,7 +32,7 @@ function fullConfig(overrides: Partial<guardModule.Config> = {}): guardModule.Co
     language: 'en',
     enableByDefault: true,
     testToolNames: ['bash', 'pwsh'],
-    testCommandPatterns: ['(?:^|[;&|]\\s*)(?:(?:pnpm|npm|npx|yarn|bun)(?:\\s+run)?\\s+(?:test|vitest|jest|mocha)(?:\\s|$))'],
+    testCommandPatterns: ['(?:^|[;&|]\\s*)(?:(?:pnpm|npm|npx|yarn|bun)(?:\\s+(?:run|exec))?\\s+(?:test|vitest|jest|mocha)(?:\\s|$))'],
     testFilePatterns: ['(^|[\\\\/])(tests?|__tests__|specs?)([\\\\/]|$)', '\\.(test|spec)\\.[A-Za-z0-9]+$'],
     ...overrides,
   }
@@ -208,7 +208,7 @@ describe('doublecheck-guard', () => {
       enableByDefault: true,
       testToolNames: ['bash', 'pwsh'],
       testCommandPatterns: [
-        '(?:^|[;&|]\\s*)(?:(?:pnpm|npm|npx|yarn|bun)(?:\\s+run)?\\s+(?:test|vitest|jest|mocha)(?:\\s|$))',
+        '(?:^|[;&|]\\s*)(?:(?:pnpm|npm|npx|yarn|bun)(?:\\s+(?:run|exec))?\\s+(?:test|vitest|jest|mocha)(?:\\s|$))',
         '(?:^|[;&|]\\s*)(?:(?:pytest|go\\s+test|cargo\\s+test|make\\s+test|ctest)(?:\\s|$))',
         '(?:^|[;&|]\\s*)(?:node\\s+--test(?:\\s|$))',
         '(?:^|[;&|]\\s*)(?:deno\\s+test|uv\\s+run\\s+pytest)(?:\\s|$)',
@@ -808,6 +808,19 @@ describe('doublecheck-guard', () => {
     expect(request.agentPreset).toBe('doublecheck-readonly')
     // The flat alias is present too; rc.3 hosts read it and ignore the alias.
     expect((starts[0]?.spec as { prompt?: unknown[] }).prompt).toHaveLength(1)
+  })
+
+  it('settles unavailable with explicit config advice when startActivation has no usable preset', async () => {
+    const { ctx, starts } = await setup(adversary(), { activation: 'flat' })
+    const reviews: unknown[] = []
+    ctx.on('doublecheck/review', payload => { reviews.push(payload) })
+    await ctx.serial('agent/turn-stopping', { agent: fakeAgent(fakeSession(greenDeliverySession() as never)), turn: 1, signal })
+
+    expect(starts).toHaveLength(0)
+    expect(reviews).toHaveLength(1)
+    expect(reviews[0]).toMatchObject({ verdict: 'unavailable', findings: [] })
+    expect((reviews[0] as { text: string }).text).toMatch(/no read-only Agent Preset is available/)
+    expect((reviews[0] as { text: string }).text).toMatch(/adversaryPreset/)
   })
 
   it('sends the localized critic task when language is zh', async () => {

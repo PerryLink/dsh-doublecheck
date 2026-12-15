@@ -9,6 +9,7 @@ import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
 import { defineTool, ToolRuntime } from '@deepseek-ai/dsh-tools'
 import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
 import * as guardModule from '../src/guard/index.ts'
+import { READONLY_PRESET_ID } from '../src/guard/readonly-preset.ts'
 import { compileDetection, type TestRunDetection } from '../src/domain/evidence.ts'
 import {
   countRedChecks,
@@ -53,7 +54,7 @@ const signal = new AbortController().signal
 function detection(): TestRunDetection {
   return compileDetection({
     testToolNames: ['bash', 'pwsh'],
-    testCommandPatterns: ['(?:^|[;&|]\\s*)(?:(?:pnpm|npm|npx|yarn|bun)(?:\\s+run)?\\s+(?:test|vitest|jest|mocha)(?:\\s|$))'],
+    testCommandPatterns: ['(?:^|[;&|]\\s*)(?:(?:pnpm|npm|npx|yarn|bun)(?:\\s+(?:run|exec))?\\s+(?:test|vitest|jest|mocha)(?:\\s|$))'],
     guardTools: ['edit', 'write'],
     testFilePatterns: ['(^|[\\\\/])(tests?|__tests__|specs?)([\\\\/]|$)', '\\.(test|spec)\\.[A-Za-z0-9]+$'],
   })
@@ -428,7 +429,7 @@ function fullConfig(overrides: Partial<guardModule.Config> = {}): guardModule.Co
     language: 'en',
     enableByDefault: true,
     testToolNames: ['bash', 'pwsh'],
-    testCommandPatterns: ['(?:^|[;&|]\\s*)(?:(?:pnpm|npm|npx|yarn|bun)(?:\\s+run)?\\s+(?:test|vitest|jest|mocha)(?:\\s|$))'],
+    testCommandPatterns: ['(?:^|[;&|]\\s*)(?:(?:pnpm|npm|npx|yarn|bun)(?:\\s+(?:run|exec))?\\s+(?:test|vitest|jest|mocha)(?:\\s|$))'],
     testFilePatterns: ['(^|[\\\\/])(tests?|__tests__|specs?)([\\\\/]|$)', '\\.(test|spec)\\.[A-Za-z0-9]+$'],
     ...overrides,
   }
@@ -470,6 +471,8 @@ interface GateSetupOptions {
   activation?: 'flat' | 'nested'
   /** Serve this dsh-eval report JSON through a fake fs seam (enables the fold). */
   evalReport?: string
+  /** Mount a fake agent-preset registry so the bundled read-only preset resolves. */
+  presets?: boolean
 }
 
 async function setup(config: guardModule.Config = fullConfig(), options: GateSetupOptions = {}) {
@@ -572,6 +575,26 @@ async function setup(config: guardModule.Config = fullConfig(), options: GateSet
       }
     }
     await ctx.plugin(FakeFs)
+  }
+  if (options.presets === true) {
+    class FakeAgentPresets extends Service {
+      readonly definitions = new Map<string, { id: string; plugins?: { name?: string; config?: Record<string, unknown> }[] }>()
+
+      constructor(childCtx: Context) {
+        super(childCtx, 'agentPresets')
+      }
+
+      async register(definition: { id: string; plugins?: { name?: string; config?: Record<string, unknown> }[] }) {
+        this.definitions.set(definition.id, definition)
+        return async () => { this.definitions.delete(definition.id) }
+      }
+
+      async resolve(id?: string) {
+        if (id === undefined || !this.definitions.has(id)) throw new Error(`Unknown agent preset: ${String(id)}`)
+        return { id }
+      }
+    }
+    await ctx.plugin(FakeAgentPresets)
   }
   await ctx.plugin(guardModule, config)
   return { ctx, registered, starts }
@@ -707,6 +730,39 @@ describe('/gate command', () => {
       // The flat alias is present too; rc.3 hosts read it and ignore the alias.
       expect((start.spec as { prompt?: unknown[] }).prompt).toHaveLength(1)
     }
+  })
+
+  it('uses the bundled read-only preset by default when the host exposes agentPresets', async () => {
+    const { ctx, registered, starts } = await setup(fullConfig(), { reviews: [[], []], activation: 'flat', presets: true })
+    const presets = ctx.get('agentPresets') as unknown as {
+      definitions: Map<string, { id: string; plugins?: { name?: string; config?: Record<string, unknown> }[] }>
+    }
+    const definition = presets.definitions.get(READONLY_PRESET_ID)
+    expect(definition, 'guard plugin should register the bundled preset through the real Cordis inject path').toBeDefined()
+    const fsRow = definition?.plugins?.find((row) => row.name === '@deepseek-ai/dsh-tool-fs')
+    expect(fsRow?.config).toMatchObject({ read: true, write: false, edit: false, applyPatch: false })
+    expect(definition?.plugins?.some((row) => row.name === '@deepseek-ai/dsh-tool-fs-search')).toBe(true)
+    const handler = gateCommand(registered).handler
+    const result = (await handler({ agent: fakeAgent(fakeSession(deliveredSession())), rawInput: 'run', signal })) as { kind: string; text: string }
+
+    expect(result.kind).toBe('success')
+    expect(result.text).toContain('Implementation consistency — PASS')
+    expect(starts).toHaveLength(2)
+    for (const start of starts) {
+      const request = start.request as { agentPreset?: string }
+      expect(request.agentPreset).toBe(READONLY_PRESET_ID)
+    }
+  })
+
+  it('reports reviewer phases unavailable when neither a configured preset nor the bundled preset registry exists', async () => {
+    const { registered, starts } = await setup(fullConfig(), { reviews: [[], []], activation: 'flat' })
+    const handler = gateCommand(registered).handler
+    const result = (await handler({ agent: fakeAgent(fakeSession(deliveredSession())), rawInput: 'run', signal })) as { kind: string; text: string }
+
+    expect(result.kind).toBe('success')
+    expect(starts).toHaveLength(0)
+    expect(result.text).toMatch(/no read-only Agent Preset is available|unavailable/i)
+    expect(result.text).toMatch(/gate\.consistency\.preset|gate\.review\.preset|explicit read-only Agent Preset/i)
   })
 
   it('run folds the engine verdict records when dsh-auto-review judged this session', async () => {

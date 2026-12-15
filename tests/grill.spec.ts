@@ -106,7 +106,7 @@ describe('doublecheck-grill', () => {
       verifyMode: 'all',
       reportTestToolNames: ['bash', 'pwsh'],
       reportTestCommandPatterns: [
-        '(?:^|[;&|]\\s*)(?:(?:pnpm|npm|npx|yarn|bun)(?:\\s+run)?\\s+(?:test|vitest|jest|mocha)(?:\\s|$))',
+        '(?:^|[;&|]\\s*)(?:(?:pnpm|npm|npx|yarn|bun)(?:\\s+(?:run|exec))?\\s+(?:test|vitest|jest|mocha)(?:\\s|$))',
         '(?:^|[;&|]\\s*)(?:(?:pytest|go\\s+test|cargo\\s+test|make\\s+test|ctest)(?:\\s|$))',
         '(?:^|[;&|]\\s*)(?:node\\s+--test(?:\\s|$))',
         '(?:^|[;&|]\\s*)(?:deno\\s+test|uv\\s+run\\s+pytest)(?:\\s|$)',

@@ -20,8 +20,10 @@
 import { readFileSync } from 'node:fs'
 import { renderGateReportJson, renderGateReportSarif, type GateState } from './domain/gate.ts'
 
-/** Parse CLI arguments into `{ format, input }`. */
-function parseArgs(argv: string[]): { format: 'json' | 'sarif'; input: string | null } {
+const USAGE = 'usage: doublecheck-gate [--format json|sarif] [--input <file>]'
+
+/** Parse CLI arguments into `{ format, input, help }`. */
+function parseArgs(argv: string[]): { format: 'json' | 'sarif'; input: string | null; help: boolean } {
   let format: 'json' | 'sarif' = 'json'
   let input: string | null = null
   for (let index = 0; index < argv.length; index += 1) {
@@ -36,14 +38,14 @@ function parseArgs(argv: string[]): { format: 'json' | 'sarif'; input: string | 
       if (input === null) throw new Error('--input requires a file path')
       index += 1
     } else if (arg === '--help' || arg === '-h') {
-      throw new Error('usage: doublecheck-gate [--format json|sarif] [--input <file>]')
+      return { format, input, help: true }
     } else if (!arg.startsWith('-')) {
       input = arg
     } else {
       throw new Error(`unknown argument ${JSON.stringify(arg)}`)
     }
   }
-  return { format, input }
+  return { format, input, help: false }
 }
 
 /** Read the gate-state JSON from the input file or stdin (fd 0). */
@@ -57,7 +59,12 @@ function main(argv: string[]): number {
   let format: 'json' | 'sarif'
   let input: string | null
   try {
-    ;({ format, input } = parseArgs(argv))
+    let help: boolean
+    ;({ format, input, help } = parseArgs(argv))
+    if (help) {
+      process.stdout.write(`${USAGE}\n`)
+      return 0
+    }
     const state = readState(input)
     process.stdout.write((format === 'sarif' ? renderGateReportSarif : renderGateReportJson)(state) + '\n')
     return state.verdict === 'rework' ? 1 : 0

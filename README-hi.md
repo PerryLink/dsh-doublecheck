@@ -15,7 +15,7 @@ DeepSeek Harness के लिए डिलीवरी क्वालिटी
 [इंस्टॉल करें](#तीन-चरणों-में-शुरुआत) · [कॉन्फ़िगरेशन](#कॉन्फ़िगरेशन) · [FAQ](#faq) · [简体中文](README.md) · [English](README-en.md) · [Español](README-es.md) · [Português](README-pt.md) · [हिन्दी](README-hi.md)
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-3366CC?style=flat-square&labelColor=2B3245)](LICENSE)
-[![DSH](https://img.shields.io/badge/DSH-%E2%89%A50.2.2%20%3C0.3.0-4B67B4?style=flat-square&labelColor=2B3245)](#संगतता)
+[![DSH](https://img.shields.io/badge/DSH-%E2%89%A50.2.2%20%3C0.4.0-4B67B4?style=flat-square&labelColor=2B3245)](#संगतता)
 [![npm](https://img.shields.io/npm/v/dsh-doublecheck?style=flat-square&labelColor=2B3245&color=CB3837)](https://www.npmjs.com/package/dsh-doublecheck)
 [![CI](https://img.shields.io/github/actions/workflow/status/PerryLink/dsh-doublecheck/ci.yml?branch=main&label=CI&style=flat-square&labelColor=2B3245)](https://github.com/PerryLink/dsh-doublecheck/actions/workflows/ci.yml)
 [![Node](https://img.shields.io/badge/node-%5E24.22.3%20%7C%7C%20%3E%3D26.13.1-339933?style=flat-square&labelColor=2B3245)](#संगतता)
@@ -334,6 +334,10 @@ CLI सिर्फ़ पहले से तय `GateState` को सीर�
 
 ग़लत कॉन्फ़िगरेशन लोड पर ज़ोर से विफल होता है: अमान्य regex, खाली या दोहराई गई नाम-सूचियाँ, सीमा से बाहर थ्रेशोल्ड और दोहराई गई चेकलिस्ट id चुपचाप कुछ न करने के बजाय त्रुटि फेंकते हैं। `strict.patch.yml` वह परत है जो सभी गेट ब्लॉक करती है और गार्ड पंक्ति को `intensity: block`, सभी मॉड्यूल चालू और कवरेज अनिवार्यता सहित दोबारा लिखती है।
 
+टेस्ट साक्ष्य तभी माना जाता है जब टेस्ट रनर का अपना exit status बचा रहे: रनर के बाद `&&` सुरक्षित है, पर `|`, `;`, `||` या बैकग्राउंड `&` हरा साक्ष्य नहीं हैं। पाइप केवल तब गिना जाता है जब वही कमांड pipefail स्पष्ट रूप से चालू करे (`set -o pipefail`, `set -euo pipefail`, `bash -o pipefail`, या zsh `setopt pipefail`)। डिफ़ॉल्ट पैटर्न `pnpm exec vitest` / `npm exec ... test` भी पहचानता है।
+
+DSH 0.3 होस्ट पर समीक्षक `subagents.startActivation` से चलते हैं और Agent Preset चाहते हैं। जब प्रोफ़ाइल `agentPresets` देता है, गार्ड बंडल किया पढ़ने-मात्र preset `dsh-doublecheck-readonly` पंजीकृत करता है (केवल `read` / `glob` / `grep`; write, edit, apply_patch या shell नहीं)। `gate.consistency.preset`, `gate.review.preset` या `adversaryPreset` इसे ओवरराइड करते हैं। उपयुक्त preset न होने पर समीक्षक निर्देश सहित `unavailable` रहता है, कभी चुपचाप हरा नहीं। वास्तविक DSH 0.3 agent-preset रजिस्ट्री के विरुद्ध सत्यापित: `dsh-doublecheck-readonly` माउंट करने पर ठीक `read`, `glob`, `grep` मिलते हैं, कोई write/edit/apply_patch/shell टूल नहीं।
+
 प्रोफ़ाइल patch में ओवरराइड का उदाहरण:
 
 ```yaml
@@ -410,7 +414,7 @@ CLI सिर्फ़ पहले से तय `GateState` को सीर�
 
 ## अन्य DSH प्लगइनों के साथ इंटरऑपरेबिलिटी
 
-नीचे दिया गया इंटरऑपरेबिलिटी सर्वेक्षण 2026-10-05 को **DSH `0.2.0-rc.2`** पर किया गया था; पैकेज `>=0.2.2-0 <0.3.0` का समर्थन घोषित करता है, और वर्तमान लाइन `0.2.3-alpha.4` पर सत्यापित है।
+नीचे दिया गया इंटरऑपरेबिलिटी सर्वेक्षण 2026-10-05 को **DSH `0.2.0-rc.2`** पर किया गया था; पैकेज `>=0.2.2-0 <0.4.0-0` का समर्थन घोषित करता है, और वर्तमान लाइन `dsh-v0.3.0-rc.1` पर सत्यापित है।
 
 यह प्लगइन अन्य प्लगइनों में **दख़ल नहीं देता**, उन व्यापक रूप से इंस्टॉल हाई-स्टार प्लगइनों में भी नहीं:
 
@@ -432,7 +436,7 @@ CLI सिर्फ़ पहले से तय `GateState` को सीर�
 
 | सतह | स्थिति |
 |---|---|
-| Harness | DeepSeek Harness `>=0.2.2-0 <0.3.0` (`dsh-v0.3.0-rc.1` पर सत्यापित, 2026-12-12)। `0.2.2` लाइन भी लोड होती है: 0.2.3 में पहली बार प्रकाशित दोनों सेशन पैकेज append-क्षमता जाँच के अंदर आलसी रूप से आयात होते हैं, और मॉड्यूल न मिलने पर जाँच `false` लौटाती है (प्रोसेस-लोकल स्विच), जिससे प्लगइन लोड विफल नहीं होता। 0.2.3 पर `Session` `@deepseek-ai/dsh-session-store` से आता है और जाँच `ArraySessionData` + `Session.fromData` से बनती है। |
+| Harness | DeepSeek Harness `>=0.2.2-0 <0.4.0-0` (`dsh-v0.3.0-rc.1` पर सत्यापित, 2026-12-12)। `0.2.2` लाइन भी लोड होती है: 0.2.3 में पहली बार प्रकाशित दोनों सेशन पैकेज append-क्षमता जाँच के अंदर आलसी रूप से आयात होते हैं, और मॉड्यूल न मिलने पर जाँच `false` लौटाती है (प्रोसेस-लोकल स्विच), जिससे प्लगइन लोड विफल नहीं होता। 0.2.3 पर `Session` `@deepseek-ai/dsh-session-store` से आता है और जाँच `ArraySessionData` + `Session.fromData` से बनती है। |
 | Node | `^24.22.3 \|\| >=26.13.1` |
 | प्लेटफ़ॉर्म | सभी (शुद्ध होस्ट; कोई नेटिव कोड नहीं, अपना कोई सीधा नेटवर्क अनुरोध नहीं) |
 | मॉडल | कोई भी (गार्ड स्वयं कभी मॉडल नहीं बुलाता; समीक्षक और रिव्यूअर चरण होस्ट subagent के रूप में चलते हैं) |

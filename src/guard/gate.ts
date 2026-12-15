@@ -69,6 +69,7 @@ import type { ReviewFinding } from '../domain/vocabulary.ts'
 import { sortFindings } from './review.ts'
 import type { GuardActivationService } from './activation.ts'
 import { buildActivationSpec, hostAgentOptions } from './activation-compat.ts'
+import { resolveReviewerPreset } from './readonly-preset.ts'
 import type { GuardProse, ProseLanguage } from './prose.ts'
 import { PROSE } from './prose.ts'
 
@@ -377,8 +378,9 @@ async function runLocalReviewer(
     const activation = subagents as typeof subagents & GuardActivationService
     const agentOptions = hostAgentOptions(reviewer.model, reviewer.reasoningEffort)
     if (typeof activation.startActivation === 'function') {
-      if (reviewer.preset === undefined) {
-        return { findings: null, unavailable: 'this host uses subagents.startActivation; set the reviewer preset to a read-only Agent Preset' }
+      const preset = await resolveReviewerPreset(ctx, reviewer.preset)
+      if (preset === undefined) {
+        return { findings: null, unavailable: 'this host uses subagents.startActivation and no read-only Agent Preset is available; set gate.consistency.preset/gate.review.preset to an explicit read-only Agent Preset' }
       }
       const started = await activation.startActivation(buildActivationSpec({
         provider: reviewer.provider,
@@ -386,7 +388,7 @@ async function runLocalReviewer(
         prompt: [{ type: 'text', text: task }],
         parent: agent,
         outputSchema: GATE_FINDINGS_SCHEMA,
-        agentPreset: reviewer.preset,
+        agentPreset: preset,
         ...agentOptions === undefined ? {} : { agentOptions },
         signal: runSignal,
         delivery: 'caller',
@@ -578,12 +580,14 @@ async function writeGateFile(
 ): Promise<void> {
   const fs = ctx.get('fs')
   if (fs === undefined) return
+  const sandboxPolicy = ctx.get('sandboxPolicy') as { resolve?: (request?: { session?: unknown }) => unknown } | undefined
+  const policy = sandboxPolicy?.resolve?.({ session: agent.session }) as Parameters<typeof fs.writeText>[4]
   try {
     const markdownTarget = await fs.resolve(filePath, {
       ...agent.session.header.cwd !== undefined ? { cwd: agent.session.header.cwd } : {},
       signal,
     })
-    await fs.writeText(markdownTarget, renderGateReportMarkdown(state, true), undefined, signal)
+    await fs.writeText(markdownTarget, renderGateReportMarkdown(state, true), undefined, signal, policy)
     // The headless CI copy: the same settled state as JSON, for the
     // `doublecheck-gate` CLI (PR comment / status checks). Additive output —
     // the markdown report and the four-phase runner are unchanged.
@@ -591,7 +595,7 @@ async function writeGateFile(
       ...agent.session.header.cwd !== undefined ? { cwd: agent.session.header.cwd } : {},
       signal,
     })
-    await fs.writeText(ciTarget, renderGateReportJson(state), undefined, signal)
+    await fs.writeText(ciTarget, renderGateReportJson(state), undefined, signal, policy)
   } catch (error) {
     signal.throwIfAborted()
     ctx.logger.debug(`dsh-doublecheck: gate report file write skipped: ${String(error)}`)

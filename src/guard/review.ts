@@ -23,6 +23,7 @@ import type { ReviewFinding, ReviewVerdict } from '../domain/vocabulary.ts'
 import { PROSE, type GuardProse, type ProseLanguage } from './prose.ts'
 import type { GuardActivationService } from './activation.ts'
 import { buildActivationSpec, hostAgentOptions } from './activation-compat.ts'
+import { resolveReviewerPreset } from './readonly-preset.ts'
 
 /** The adversary knobs the review runner reads. */
 export interface AdversaryConfig {
@@ -145,8 +146,9 @@ export async function runAdversaryReview(
     const activation = subagents as typeof subagents & GuardActivationService
     const agentOptions = hostAgentOptions(config.adversaryModel, config.adversaryReasoningEffort)
     if (typeof activation.startActivation === 'function') {
-      if (config.adversaryPreset === undefined) {
-        return { verdict: 'unavailable', findings: [], text: prose.reviewUnavailableFailed('this host uses subagents.startActivation; set adversaryPreset to a read-only Agent Preset') }
+      const preset = await resolveReviewerPreset(ctx, config.adversaryPreset)
+      if (preset === undefined) {
+        return { verdict: 'unavailable', findings: [], text: prose.reviewUnavailableFailed('this host uses subagents.startActivation and no read-only Agent Preset is available; set adversaryPreset to an explicit read-only Agent Preset') }
       }
       const started = await activation.startActivation(buildActivationSpec({
         provider: config.adversaryProvider,
@@ -154,7 +156,7 @@ export async function runAdversaryReview(
         prompt: [{ type: 'text', text: prose.criticTask }],
         parent: agent,
         outputSchema: REVIEW_OUTPUT_SCHEMA,
-        agentPreset: config.adversaryPreset,
+        agentPreset: preset,
         ...agentOptions === undefined ? {} : { agentOptions },
         signal,
         delivery: 'caller',

@@ -15,13 +15,19 @@ import reviewLoop from './fixtures/review-loop.json'
 function detection() {
   return compileDetection({
     testToolNames: ['bash', 'pwsh'],
-    testCommandPatterns: ['(?:^|[;&|]\\s*)(?:(?:pnpm|npm|npx|yarn|bun)(?:\\s+run)?\\s+(?:test|vitest|jest|mocha)(?:\\s|$))'],
+    testCommandPatterns: ['(?:^|[;&|]\\s*)(?:(?:pnpm|npm|npx|yarn|bun)(?:\\s+(?:run|exec))?\\s+(?:test|vitest|jest|mocha)(?:\\s|$))'],
     guardTools: ['edit', 'write'],
     testFilePatterns: ['(^|[\\\\/])(tests?|__tests__|specs?)([\\\\/]|$)', '\\.(test|spec)\\.[A-Za-z0-9]+$'],
   })
 }
 
 describe('real-transcript regression', () => {
+  // The recorded transcript includes both plain test runs and PowerShell
+  // pipelines that format their output. Only the plain runs count as evidence
+  // now: an unguarded pipeline's last stage would otherwise stand in for the
+  // test runner's exit status. The fixture is real data and stays unchanged;
+  // the non-pipeline `pnpm exec vitest` red run is recognized by the widened
+  // default pattern, so the fold still sees failed and passed evidence.
   it('folds the v0.4 report run: spec, red, green, edits, report call', () => {
     const events = reportLoop as unknown as SessionEvent[]
     expect(events.length).toBeGreaterThan(0)

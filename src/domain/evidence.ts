@@ -29,7 +29,7 @@ export const DEFAULT_TEST_TOOL_NAMES: readonly string[] = ['bash', 'pwsh']
 
 /** Shared defaults: commands that count as test runs. */
 export const DEFAULT_TEST_COMMAND_PATTERNS: readonly string[] = [
-  '(?:^|[;&|]\\s*)(?:(?:pnpm|npm|npx|yarn|bun)(?:\\s+run)?\\s+(?:test|vitest|jest|mocha)(?:\\s|$))',
+  '(?:^|[;&|]\\s*)(?:(?:pnpm|npm|npx|yarn|bun)(?:\\s+(?:run|exec))?\\s+(?:test|vitest|jest|mocha)(?:\\s|$))',
   '(?:^|[;&|]\\s*)(?:(?:pytest|go\\s+test|cargo\\s+test|make\\s+test|ctest)(?:\\s|$))',
   '(?:^|[;&|]\\s*)(?:node\\s+--test(?:\\s|$))',
   '(?:^|[;&|]\\s*)(?:deno\\s+test|uv\\s+run\\s+pytest)(?:\\s|$)',
@@ -195,7 +195,46 @@ export function shellCommand(name: string, args: Record<string, unknown> | undef
  * @returns true when at least one pattern matches.
  */
 export function isTestCommand(command: string, detection: TestRunDetection): boolean {
-  return detection.testCommandPatterns.some(pattern => pattern.test(command))
+  for (const pattern of detection.testCommandPatterns) {
+    // Use the LAST match: an earlier test invocation followed by another
+    // command must not count when the final status comes from that command.
+    const re = new RegExp(pattern.source, pattern.flags.includes('g') ? pattern.flags : `${pattern.flags}g`)
+    let start = -1
+    let end = -1
+    for (const match of command.matchAll(re)) {
+      start = match.index ?? 0
+      end = start + match[0].length
+    }
+    if (end < 0) continue
+    const tail = command.slice(end)
+    // A continuation that masks the test runner's exit status (`|| …`, `; …`,
+    // or a lone background `&`) is not test evidence. `&&` is safe: when the
+    // test fails the chain fails too. A pipeline is only evidence when the
+    // shell explicitly preserves the test's exit status (`set -o pipefail`,
+    // `set -euo pipefail`, `bash -o pipefail`, or zsh's `setopt pipefail`);
+    // otherwise the final pipe stage's status would stand in for the test's.
+    if (MASKING_TAIL.test(tail)) continue
+    if (PIPELINE_TAIL.test(tail) && !preservesPipelineStatus(command.slice(0, start))) continue
+    return true
+  }
+  return false
+}
+
+/** Shell continuations that replace a test runner's exit status. */
+const MASKING_TAIL = /;|\|\||(?:^|\s)&(?=\s|$)/
+
+/** A single pipe (not `||`) in a test command's tail. */
+const PIPELINE_TAIL = /(?<!\|)\|(?!\|)/
+
+/**
+ * Whether the command prefix explicitly turns on pipefail. Shell flags only
+ * affect pipelines in the same shell invocation, so only the prefix before the
+ * test command counts; a comment or a later option does not make the run safe.
+ */
+function preservesPipelineStatus(prefix: string): boolean {
+  return /\bset\s+(?:-[A-Za-z]+\s+)*-[A-Za-z]*o\s+pipefail\b/u.test(prefix)
+    || /\bsetopt\s+pipe_?fail\b/iu.test(prefix)
+    || /\b(?:bash|zsh|ksh)\b[^;&|]*\s(?:-o|-O)\s+pipe_?fail\b/iu.test(prefix)
 }
 
 /**

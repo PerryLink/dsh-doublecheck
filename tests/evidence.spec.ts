@@ -14,7 +14,7 @@ import { legacyCodeDispatchRun, ptcDispatchRun, sessionEvent } from './helpers.t
 function detection(overrides: Partial<Parameters<typeof compileDetection>[0]> = {}) {
   return compileDetection({
     testToolNames: ['bash', 'pwsh'],
-    testCommandPatterns: ['(?:^|[;&|]\\s*)(?:(?:pnpm|npm|npx|yarn|bun)(?:\\s+run)?\\s+(?:test|vitest|jest|mocha)(?:\\s|$))'],
+    testCommandPatterns: ['(?:^|[;&|]\\s*)(?:(?:pnpm|npm|npx|yarn|bun)(?:\\s+(?:run|exec))?\\s+(?:test|vitest|jest|mocha)(?:\\s|$))'],
     guardTools: ['edit', 'write'],
     testFilePatterns: ['(^|[\\\\/])(tests?|__tests__|specs?)([\\\\/]|$)', '\\.(test|spec)\\.[A-Za-z0-9]+$'],
     ...overrides,
@@ -51,10 +51,23 @@ describe('shellCommand + isTestCommand', () => {
   it('classifies test commands against the patterns', () => {
     const det = detection()
     expect(isTestCommand('pnpm test', det)).toBe(true)
+    expect(isTestCommand('pnpm exec vitest run tests/vagueness.spec.ts', det)).toBe(true)
     expect(isTestCommand('npm run test -- --watch', det)).toBe(true)
     expect(isTestCommand('yarn vitest run', det)).toBe(true)
     expect(isTestCommand('echo hello', det)).toBe(false)
     expect(isTestCommand('pnpm build', det)).toBe(false)
+    expect(isTestCommand('npm test || true', det)).toBe(false)
+    expect(isTestCommand('npm test; echo done', det)).toBe(false)
+    expect(isTestCommand('npm test &', det)).toBe(false)
+    expect(isTestCommand('npm test && echo done', det)).toBe(true)
+    expect(isTestCommand('cd app && npm test', det)).toBe(true)
+    expect(isTestCommand('npm test 2>&1', det)).toBe(true)
+    expect(isTestCommand('npm test > out.log 2>&1', det)).toBe(true)
+    expect(isTestCommand('npm test | tail -5', det)).toBe(false)
+    expect(isTestCommand('npm test | tail -5 || true', det)).toBe(false)
+    expect(isTestCommand('set -o pipefail; npm test | tail -5', det)).toBe(true)
+    expect(isTestCommand('set -euo pipefail && npm test | tail -5', det)).toBe(true)
+    expect(isTestCommand('set -o pipefail; npm test | tail -5 || true', det)).toBe(false)
   })
 
   it('recognizes deno and uv test invocations when configured', () => {

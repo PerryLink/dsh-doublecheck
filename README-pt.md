@@ -15,7 +15,7 @@ O portão de qualidade de entrega para o DeepSeek Harness: duas linhas de plugin
 [Instalar](#instalação-em-três-passos) · [Configuração](#configuração) · [FAQ](#faq) · [简体中文](README.md) · [English](README-en.md) · [Español](README-es.md) · [Português](README-pt.md) · [हिन्दी](README-hi.md)
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-3366CC?style=flat-square&labelColor=2B3245)](LICENSE)
-[![DSH](https://img.shields.io/badge/DSH-%E2%89%A50.2.2%20%3C0.3.0-4B67B4?style=flat-square&labelColor=2B3245)](#compatibilidade)
+[![DSH](https://img.shields.io/badge/DSH-%E2%89%A50.2.2%20%3C0.4.0-4B67B4?style=flat-square&labelColor=2B3245)](#compatibilidade)
 [![npm](https://img.shields.io/npm/v/dsh-doublecheck?style=flat-square&labelColor=2B3245&color=CB3837)](https://www.npmjs.com/package/dsh-doublecheck)
 [![CI](https://img.shields.io/github/actions/workflow/status/PerryLink/dsh-doublecheck/ci.yml?branch=main&label=CI&style=flat-square&labelColor=2B3245)](https://github.com/PerryLink/dsh-doublecheck/actions/workflows/ci.yml)
 [![Node](https://img.shields.io/badge/node-%5E24.22.3%20%7C%7C%20%3E%3D26.13.1-339933?style=flat-square&labelColor=2B3245)](#compatibilidade)
@@ -334,6 +334,10 @@ Cada chave `gate.*` acima faz parte de um único **campo vivo**: a linha de guar
 
 Configuração errada falha alto ao carregar: regex inválidas, listas de nomes vazias ou duplicadas, limites fora de faixa e ids de lista duplicados lançam erro em vez de não fazer nada em silêncio. O `strict.patch.yml` é a camada que bloqueia todos os portões e reenuncia a linha de guarda com `intensity: block`, todos os módulos ligados e o requisito de cobertura ativado.
 
+A evidência de teste só conta quando o código de saída do executor sobrevive: `&&` é seguro; `|`, `;`, `||` ou `&` em segundo plano após o executor não são evidência verde. Um pipeline só conta se o mesmo comando ativar pipefail explicitamente (`set -o pipefail`, `set -euo pipefail`, `bash -o pipefail` ou `setopt pipefail` no zsh). O padrão padrão também reconhece `pnpm exec vitest` / `npm exec ... test`.
+
+No DSH 0.3 os revisores usam `subagents.startActivation` e precisam de um Agent Preset. Quando o perfil expõe `agentPresets`, a guarda registra o preset somente leitura `dsh-doublecheck-readonly` (apenas `read` / `glob` / `grep`; sem write, edit, apply_patch ou shell). `gate.consistency.preset`, `gate.review.preset` ou `adversaryPreset` o substituem. Se não houver preset usável, o revisor fica `unavailable` com a instrução, nunca verde silencioso. Verificado contra o registro real de agent-presets do DSH 0.3: montar `dsh-doublecheck-readonly` expõe exatamente `read`, `glob` e `grep`, sem write/edit/apply_patch/shell.
+
 Exemplo de sobreposição no patch do perfil:
 
 ```yaml
@@ -410,7 +414,7 @@ As fases de interrogação de requisitos e de prova de testes são dobras puras,
 
 ## Interoperabilidade com outros plugins DSH
 
-O levantamento de interoperabilidade abaixo foi executado contra **DSH `0.2.0-rc.2`** em 2026-10-05; o pacote declara suporte a `>=0.2.2-0 <0.3.0`, e a linha atual está verificada no `0.2.3-alpha.4`.
+O levantamento de interoperabilidade abaixo foi executado contra **DSH `0.2.0-rc.2`** em 2026-10-05; o pacote declara suporte a `>=0.2.2-0 <0.4.0-0`, e a linha atual está verificada no `dsh-v0.3.0-rc.1`.
 
 Este plugin **não interfere** em outros plugins, incluindo os de muitas estrelas amplamente instalados:
 
@@ -432,7 +436,7 @@ Prova estática: `dsh-plugin-doctor` K10–K13 informa `pass` em cada verificaç
 
 | Superfície | Estado |
 |---|---|
-| Harness | DeepSeek Harness `>=0.2.2-0 <0.3.0` (verificado no `dsh-v0.3.0-rc.1`, 2026-12-12). A linha `0.2.2` também carrega: os dois pacotes de sessão publicados pela primeira vez em 0.2.3 são importados de forma preguiçosa dentro da sonda de capacidade de append, e a ausência de um módulo faz a sonda retornar `false` (interruptor de processo) em vez de impedir o carregamento do plugin. No 0.2.3, `Session` vem de `@deepseek-ai/dsh-session-store` e a sonda é construída com `ArraySessionData` + `Session.fromData`. |
+| Harness | DeepSeek Harness `>=0.2.2-0 <0.4.0-0` (verificado no `dsh-v0.3.0-rc.1`, 2026-12-12). A linha `0.2.2` também carrega: os dois pacotes de sessão publicados pela primeira vez em 0.2.3 são importados de forma preguiçosa dentro da sonda de capacidade de append, e a ausência de um módulo faz a sonda retornar `false` (interruptor de processo) em vez de impedir o carregamento do plugin. No 0.2.3, `Session` vem de `@deepseek-ai/dsh-session-store` e a sonda é construída com `ArraySessionData` + `Session.fromData`. |
 | Node | `^24.22.3 \|\| >=26.13.1` |
 | Plataformas | Todas (host puro; sem código nativo, sem requisições de rede próprias) |
 | Modelo | Qualquer (a guarda nunca chama um modelo; as fases de crítico e revisor rodam como subagents do harness) |

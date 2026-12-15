@@ -56,6 +56,7 @@ import { noticeSource, noticeSummaryOf, type NoticeSourceShape, type NoticeSumma
 import { runAdversaryReview, reviewInjection } from './review.ts'
 import type { AdversaryConfig } from './review.ts'
 import { PROSE, type ProseLanguage } from './prose.ts'
+import { registerReadonlyPreset } from './readonly-preset.ts'
 import {
   gateHandler,
   gateInjection,
@@ -284,6 +285,29 @@ export function apply(ctx: Context, config: Config): void {
     // implementation (like this row's stand-in) keeps its state on `this`.
     const configure = settings.configure.bind(settings)
     child.effect(() => configure({ auto: false }, ctx.fiber))
+  })
+  // Offer a read-only preset for the fork reviewers when the profile has an
+  // Agent Preset registry. Registration is optional: an older host or a
+  // profile without the registry still mounts the guard, and reviewers then
+  // report their preset as unavailable unless one is configured explicitly.
+  ctx.inject(['agentPresets'], (presetCtx) => {
+    const registry = (presetCtx as unknown as { agentPresets?: unknown }).agentPresets
+    const registration = registerReadonlyPreset(registry)
+    if (registration === undefined) return
+    presetCtx.effect(() => {
+      let disposed = false
+      let unregister: (() => Promise<void>) | undefined
+      void registration.then((dispose) => {
+        if (disposed) void dispose()
+        else unregister = dispose
+      }).catch((error) => {
+        presetCtx.logger?.debug?.(`dsh-doublecheck: read-only reviewer preset registration failed: ${String(error)}`)
+      })
+      return () => {
+        disposed = true
+        if (unregister !== undefined) void unregister()
+      }
+    }, 'dsh-doublecheck: read-only reviewer preset')
   })
   if (config.modules.adversary) {
     assertBoundedInteger('adversaryMaxFindings', config.adversaryMaxFindings, 20)

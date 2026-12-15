@@ -6,7 +6,7 @@
 
 # dsh-doublecheck
 
-当前版本 `0.9.43`。
+当前版本 `0.9.44`。
 
 **把交付从「自称完成」变成有证据的裁决：需求先拷问，测试先红后绿，交接之前由四阶段门禁给出可交付 / 返工。**
 
@@ -17,7 +17,7 @@ DeepSeek Harness 的交付质量门禁：两个插件行盯住同一份可重放
 [安装](#三步上手) · [配置](#配置) · [FAQ](#faq) · [简体中文](README.md) · [English](README-en.md) · [Español](README-es.md) · [Português](README-pt.md) · [हिन्दी](README-hi.md)
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-3366CC?style=flat-square&labelColor=2B3245)](LICENSE)
-[![DSH](https://img.shields.io/badge/DSH-%E2%89%A50.2.2%20%3C0.3.0-4B67B4?style=flat-square&labelColor=2B3245)](#兼容性)
+[![DSH](https://img.shields.io/badge/DSH-%E2%89%A50.2.2%20%3C0.4.0-4B67B4?style=flat-square&labelColor=2B3245)](#兼容性)
 [![npm](https://img.shields.io/npm/v/dsh-doublecheck?style=flat-square&labelColor=2B3245&color=CB3837)](https://www.npmjs.com/package/dsh-doublecheck)
 [![CI](https://img.shields.io/github/actions/workflow/status/PerryLink/dsh-doublecheck/ci.yml?branch=main&label=CI&style=flat-square&labelColor=2B3245)](https://github.com/PerryLink/dsh-doublecheck/actions/workflows/ci.yml)
 [![Node](https://img.shields.io/badge/node-%5E24.22.3%20%7C%7C%20%3E%3D26.13.1-339933?style=flat-square&labelColor=2B3245)](#兼容性)
@@ -336,6 +336,10 @@ doublecheck-gate --format sarif < gate-report.json
 
 配置错误会在加载时大声失败：无效的正则、空或重复的名称列表、越界阈值、重复的清单 id 都会抛错，而不是悄无声息地什么都不做。`strict.patch.yml` 是全门禁阻断覆盖层，以 `intensity: block` 重新声明守卫行，打开所有模块并要求覆盖率。
 
+测试证据只认测试运行器自己的退出码：测试运行器之后的 `&&` 安全，`|`、`;`、`||` 或后台 `&` 都不算绿证据。管道只有在该命令显式启用 pipefail 时才计入（`set -o pipefail`、`set -euo pipefail`、`bash -o pipefail` 或 zsh `setopt pipefail`）。默认模式也识别 `pnpm exec vitest` / `npm exec ... test`。
+
+在 DSH 0.3 宿主上，评审者经 `subagents.startActivation` 启动，需要一个 Agent Preset。profile 暴露 `agentPresets` 时，守卫会注册自带的只读预设 `dsh-doublecheck-readonly`（仅 `read` / `glob` / `grep`；无 write、edit、apply_patch 或 shell）。可用 `gate.consistency.preset`、`gate.review.preset`、`adversaryPreset` 覆盖。若没有可用预设，评审者会以 `unavailable` 带指引结算，绝不静默放行。已在真实 DSH 0.3 agent-preset 注册表中验证：挂载 `dsh-doublecheck-readonly` 后仅暴露 `read`、`glob`、`grep`，没有 write/edit/apply_patch/shell 工具。
+
 profile patch 覆盖示例：
 
 ```yaml
@@ -412,7 +416,7 @@ profile patch 覆盖示例：
 
 ## 与其他 DSH 插件的互操作性
 
-以下互操作性结论于 2026-10-05 在 **DSH `0.2.0-rc.2`** 上核对；本包声明支持 `>=0.2.2-0 <0.3.0`，当前版本线已在 `0.2.3-alpha.4` 上核验。
+以下互操作性结论于 2026-10-05 在 **DSH `0.2.0-rc.2`** 上核对；本包声明支持 `>=0.2.2-0 <0.4.0-0`，当前版本线已在 `dsh-v0.3.0-rc.1` 上核验。
 
 本插件**不干扰**其他插件，包括广泛安装的高星插件：
 
@@ -434,7 +438,7 @@ profile patch 覆盖示例：
 
 | 方面 | 状态 |
 |---|---|
-| Harness | DeepSeek Harness `>=0.2.2-0 <0.3.0`（2026-12-12 在 `dsh-v0.3.0-rc.1` 上核验）。`0.2.2` 线同样可加载：两个仅 0.2.3 才发布的会话包改为在 append 能力探针内部懒加载，模块缺失时探针返回 `false`（开关保持进程内），不会导致插件加载失败。0.2.3 上 `Session` 来自 `@deepseek-ai/dsh-session-store`，探针用 `ArraySessionData` + `Session.fromData` 构造。 |
+| Harness | DeepSeek Harness `>=0.2.2-0 <0.4.0-0`（2026-12-12 在 `dsh-v0.3.0-rc.1` 上核验）。`0.2.2` 线同样可加载：两个仅 0.2.3 才发布的会话包改为在 append 能力探针内部懒加载，模块缺失时探针返回 `false`（开关保持进程内），不会导致插件加载失败。0.2.3 上 `Session` 来自 `@deepseek-ai/dsh-session-store`，探针用 `ArraySessionData` + `Session.fromData` 构造。 |
 | Node | `^24.22.3 \|\| >=26.13.1` |
 | 平台 | 全部（纯宿主；无原生代码，自身不发起网络请求） |
 | 模型 | 任意（守卫本身从不调用模型；批评者与评审者阶段作为宿主 subagent 运行） |

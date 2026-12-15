@@ -1,9 +1,10 @@
 # Changelog
 
-## [Unreleased]
+## [0.9.44] - 2026-12-15
 
 ### Fixed
 
+- Audit follow-ups: test-evidence pipeline hardening, bundled read-only reviewer preset with real-host verification, CI --help and gate-report policy fixes; docs and compatibility ranges aligned with the DSH 0.3.x line.
 - Docs: refresh the verified-host row in all five READMEs to `dsh-v0.3.0-rc.1` (2026-12-12). No code/API change.
 
 ## [0.9.43] - 2026-12-13
