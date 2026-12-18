@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.9.45] - 2026-12-18
+
+### Changed
+
+- Compatibility: verify against DeepSeek Harness 0.3.0-rc.4 and refresh the five-language README verification stamps, body interoperability statement and compatibility row. All 17 DSH dev dependencies move to `0.3.0-rc.4`; the toolchain moves to Cordis `4.2.1`, `cordis-plugin-{group,include,loader}` `1.2.1` and Schemastery `3.20.1`.
+- CI: the `ci.yml` smoke matrix, `compat.yml` profile matrix and `scripts/check-version-sync.mjs` required list now carry `0.3.0-rc.4` as the current line; `dshWorkshop.compatibility.dshVersions` adds `0.3.0-rc.2`, `0.3.0-rc.3` and `0.3.0-rc.4`. `engines.dsh` stays the single range `>=0.2.2-0 <0.4.0-0` and peer ranges are unchanged.
+- Docs: `docs/compatibility.md` records the updated CI matrix and the local aggregate-gate verification. No runtime code change.
+
 ## [0.9.44] - 2026-12-15
 
 ### Fixed

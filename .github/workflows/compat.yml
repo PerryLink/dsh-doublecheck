@@ -63,13 +63,14 @@ jobs:
   profile:
     runs-on: ubuntu-latest
     timeout-minutes: 25
-    # Both release lines: the published dependency-pin line and the current V3
-    # line whose PTC dispatch vocabulary the plugin adapts to, plus the newest
-    # published line the live gate field needs.
+    # Declared release lines: the published dependency-pin lines (0.2.2-rc.5,
+    # 0.2.3-alpha.4) and the current 0.3.0 line (0.3.0-rc.4) whose PTC dispatch
+    # vocabulary the plugin adapts to, plus the newest published line the live
+    # gate field needs.
     strategy:
       fail-fast: false
       matrix:
-        dsh: ['0.2.2-rc.5', '0.2.3-alpha.4', '0.3.0-alpha.1']
+        dsh: ['0.2.2-rc.5', '0.2.3-alpha.4', '0.3.0-rc.4']
     steps:
       - uses: actions/checkout@v7
 

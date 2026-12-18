@@ -6,13 +6,13 @@
 
 # dsh-doublecheck
 
-Current version `0.9.44`.
+Current version `0.9.45`.
 
 **Turn "it's done" into an evidence-backed verdict: grill the requirements first, prove the test red then green, and let a four-phase gate settle deliverable or rework before the handoff.**
 
 The delivery quality gate for DeepSeek Harness: two plugin rows watch the same replayable session log and turn the grill → design → red → green → review → verify discipline loop into commands, tools, and one verdict that lands in a report.
 
-Last verified on DeepSeek Harness `dsh-v0.3.0-rc.1` (2026-12-12).
+Last verified on DeepSeek Harness `dsh-v0.3.0-rc.4` (2026-12-18).
 
 [Install](#three-step-setup) · [Configuration](#configuration) · [FAQ](#faq) · [简体中文](README.md) · [English](README-en.md) · [Español](README-es.md) · [Português](README-pt.md) · [हिन्दी](README-hi.md)
 
@@ -416,7 +416,7 @@ The requirements and test-evidence phases are pure folds with no model cost; the
 
 ## Interoperability with other DSH plugins
 
-The interoperability survey below was run against **DSH `0.2.0-rc.2`** on 2026-10-05; the package declares support for `>=0.2.2-0 <0.4.0-0`, and the current line is verified on `dsh-v0.3.0-rc.1`.
+The interoperability survey below was run against **DSH `0.2.0-rc.2`** on 2026-10-05; the package declares support for `>=0.2.2-0 <0.4.0-0`, and the current line is verified on `dsh-v0.3.0-rc.4` (2026-12-18).
 
 This plugin **does not interfere** with other plugins, including the widely installed high-star ones:
 
@@ -438,7 +438,7 @@ Static evidence: `dsh-plugin-doctor` K10–K13 report `pass` for every check on 
 
 | Surface | Status |
 |---|---|
-| Harness | DeepSeek Harness `>=0.2.2-0 <0.4.0-0` (verified on `dsh-v0.3.0-rc.1`, 2026-12-12). The `0.2.2` line loads too: the two session packages first published in 0.2.3 are imported lazily inside the append-capability probe, and a missing module settles the probe as `false` (process-local switch) instead of failing plugin load. On 0.2.3, `Session` comes from `@deepseek-ai/dsh-session-store` and the probe is built with `ArraySessionData` + `Session.fromData`. |
+| Harness | DeepSeek Harness `>=0.2.2-0 <0.4.0-0` (verified on `dsh-v0.3.0-rc.4`, 2026-12-18). The `0.2.2` line loads too: the two session packages first published in 0.2.3 are imported lazily inside the append-capability probe, and a missing module settles the probe as `false` (process-local switch) instead of failing plugin load. On 0.2.3, `Session` comes from `@deepseek-ai/dsh-session-store` and the probe is built with `ArraySessionData` + `Session.fromData`. |
 | Node | `^24.22.3 \|\| >=26.13.1` |
 | Platforms | All (pure host; no native code, no direct network requests of its own) |
 | Model | Any (the guard itself never calls a model; the critic and reviewer phases run as harness subagents) |

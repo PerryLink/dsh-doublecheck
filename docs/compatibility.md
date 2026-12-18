@@ -27,14 +27,16 @@ This file keeps no separate version matrix of its own.
 - `pnpm install`
 - `pnpm run check` — aggregate gate, declared in `package.json`.
 - `pnpm test` — `vitest run`
+- The full aggregate `pnpm run check` gate was run locally against the 0.3.0-rc.4
+  devDependencies and toolchain on 2026-12-18 (Node 24.22.3).
 - The packed tarball was installed into a scratch
   `@deepseek-ai/dsh@0.2.2-rc.5` profile with `autoInstallPeers: false`
   (2026-12-09): both bundle rows mounted, and a keyless headless run reached
   the expected transport abort with no missing-module or missing-export
   error.
-- CI matrix-tests both declared release lines: `compat.yml`'s profile job
-  installs the packed tarball into scratch profiles on `0.2.2-rc.5` and
-  `0.2.3-alpha.4` (Node 24).
+- CI matrix-tests the declared release lines: `compat.yml`'s profile job
+  installs the packed tarball into scratch profiles on `0.2.2-rc.5`,
+  `0.2.3-alpha.4` and `0.3.0-rc.4` (Node 24).
 
 ## Known limitations
 
@@ -45,5 +47,5 @@ This file keeps no separate version matrix of its own.
 - Only the `0.2.2-rc.5` load path was installed and exercised in this pass; no
   other release admitted by the declared range was installed, upgraded or
   downgraded.
-- CI matrix-tests the two declared release lines (`0.2.2-rc.5`,
-  `0.2.3-alpha.4`), not every release the declared ranges admit.
+- CI matrix-tests the declared release lines (`0.2.2-rc.5`, `0.2.3-alpha.4`,
+  `0.3.0-rc.4`), not every release the declared ranges admit.

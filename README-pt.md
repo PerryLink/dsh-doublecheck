@@ -10,7 +10,7 @@
 
 O portão de qualidade de entrega para o DeepSeek Harness: duas linhas de plugin vigiam o mesmo registro de sessão reproduzível e transformam o ciclo de disciplina grill → design → red → green → review → verify em comandos, ferramentas e um veredicto que fica registrado em um relatório.
 
-Última verificação: DeepSeek Harness `dsh-v0.3.0-rc.1` (2026-12-12).
+Última verificação: DeepSeek Harness `dsh-v0.3.0-rc.4` (2026-12-18).
 
 [Instalar](#instalação-em-três-passos) · [Configuração](#configuração) · [FAQ](#faq) · [简体中文](README.md) · [English](README-en.md) · [Español](README-es.md) · [Português](README-pt.md) · [हिन्दी](README-hi.md)
 
@@ -414,7 +414,7 @@ As fases de interrogação de requisitos e de prova de testes são dobras puras,
 
 ## Interoperabilidade com outros plugins DSH
 
-O levantamento de interoperabilidade abaixo foi executado contra **DSH `0.2.0-rc.2`** em 2026-10-05; o pacote declara suporte a `>=0.2.2-0 <0.4.0-0`, e a linha atual está verificada no `dsh-v0.3.0-rc.1`.
+O levantamento de interoperabilidade abaixo foi executado contra **DSH `0.2.0-rc.2`** em 2026-10-05; o pacote declara suporte a `>=0.2.2-0 <0.4.0-0`, e a linha atual está verificada no `dsh-v0.3.0-rc.4` (2026-12-18).
 
 Este plugin **não interfere** em outros plugins, incluindo os de muitas estrelas amplamente instalados:
 
@@ -436,7 +436,7 @@ Prova estática: `dsh-plugin-doctor` K10–K13 informa `pass` em cada verificaç
 
 | Superfície | Estado |
 |---|---|
-| Harness | DeepSeek Harness `>=0.2.2-0 <0.4.0-0` (verificado no `dsh-v0.3.0-rc.1`, 2026-12-12). A linha `0.2.2` também carrega: os dois pacotes de sessão publicados pela primeira vez em 0.2.3 são importados de forma preguiçosa dentro da sonda de capacidade de append, e a ausência de um módulo faz a sonda retornar `false` (interruptor de processo) em vez de impedir o carregamento do plugin. No 0.2.3, `Session` vem de `@deepseek-ai/dsh-session-store` e a sonda é construída com `ArraySessionData` + `Session.fromData`. |
+| Harness | DeepSeek Harness `>=0.2.2-0 <0.4.0-0` (verificado no `dsh-v0.3.0-rc.4`, 2026-12-18). A linha `0.2.2` também carrega: os dois pacotes de sessão publicados pela primeira vez em 0.2.3 são importados de forma preguiçosa dentro da sonda de capacidade de append, e a ausência de um módulo faz a sonda retornar `false` (interruptor de processo) em vez de impedir o carregamento do plugin. No 0.2.3, `Session` vem de `@deepseek-ai/dsh-session-store` e a sonda é construída com `ArraySessionData` + `Session.fromData`. |
 | Node | `^24.22.3 \|\| >=26.13.1` |
 | Plataformas | Todas (host puro; sem código nativo, sem requisições de rede próprias) |
 | Modelo | Qualquer (a guarda nunca chama um modelo; as fases de crítico e revisor rodam como subagents do harness) |

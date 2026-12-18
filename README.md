@@ -6,13 +6,13 @@
 
 # dsh-doublecheck
 
-当前版本 `0.9.44`。
+当前版本 `0.9.45`。
 
 **把交付从「自称完成」变成有证据的裁决：需求先拷问，测试先红后绿，交接之前由四阶段门禁给出可交付 / 返工。**
 
 DeepSeek Harness 的交付质量门禁：两个插件行盯住同一份可重放的会话日志，把 grill → design → red → green → review → verify 的纪律闭环变成命令、工具，和一条会被写进报告的裁决。
 
-最近一次核验：DeepSeek Harness `dsh-v0.3.0-rc.1`（2026-12-12）。
+最近一次核验：DeepSeek Harness `dsh-v0.3.0-rc.4`（2026-12-18）。
 
 [安装](#三步上手) · [配置](#配置) · [FAQ](#faq) · [简体中文](README.md) · [English](README-en.md) · [Español](README-es.md) · [Português](README-pt.md) · [हिन्दी](README-hi.md)
 
@@ -416,7 +416,7 @@ profile patch 覆盖示例：
 
 ## 与其他 DSH 插件的互操作性
 
-以下互操作性结论于 2026-10-05 在 **DSH `0.2.0-rc.2`** 上核对；本包声明支持 `>=0.2.2-0 <0.4.0-0`，当前版本线已在 `dsh-v0.3.0-rc.1` 上核验。
+以下互操作性结论于 2026-10-05 在 **DSH `0.2.0-rc.2`** 上核对；本包声明支持 `>=0.2.2-0 <0.4.0-0`，当前版本线已在 `dsh-v0.3.0-rc.4` 上核验（2026-12-18）。
 
 本插件**不干扰**其他插件，包括广泛安装的高星插件：
 
@@ -438,7 +438,7 @@ profile patch 覆盖示例：
 
 | 方面 | 状态 |
 |---|---|
-| Harness | DeepSeek Harness `>=0.2.2-0 <0.4.0-0`（2026-12-12 在 `dsh-v0.3.0-rc.1` 上核验）。`0.2.2` 线同样可加载：两个仅 0.2.3 才发布的会话包改为在 append 能力探针内部懒加载，模块缺失时探针返回 `false`（开关保持进程内），不会导致插件加载失败。0.2.3 上 `Session` 来自 `@deepseek-ai/dsh-session-store`，探针用 `ArraySessionData` + `Session.fromData` 构造。 |
+| Harness | DeepSeek Harness `>=0.2.2-0 <0.4.0-0`（2026-12-18 在 `dsh-v0.3.0-rc.4` 上核验）。`0.2.2` 线同样可加载：两个仅 0.2.3 才发布的会话包改为在 append 能力探针内部懒加载，模块缺失时探针返回 `false`（开关保持进程内），不会导致插件加载失败。0.2.3 上 `Session` 来自 `@deepseek-ai/dsh-session-store`，探针用 `ArraySessionData` + `Session.fromData` 构造。 |
 | Node | `^24.22.3 \|\| >=26.13.1` |
 | 平台 | 全部（纯宿主；无原生代码，自身不发起网络请求） |
 | 模型 | 任意（守卫本身从不调用模型；批评者与评审者阶段作为宿主 subagent 运行） |
