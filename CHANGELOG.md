@@ -1,5 +1,10 @@
 # Changelog
 
+
+## [0.9.46] - 2026-12-20
+
+- Add v2 modules, tests and main-entry wiring.
+
 ## [0.9.45] - 2026-12-18
 
 ### Changed
