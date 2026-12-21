@@ -1,5 +1,5 @@
 # v0.4 acceptance overlay: remind + grill/tdd on, adversary off (whole-row config restated).
-- id: doublecheck-guard
+- id: perrylink-doublecheck-guard
   config:
     intensity: remind
     modules:

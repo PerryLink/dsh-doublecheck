@@ -5,7 +5,7 @@
 # A patch replaces the row's WHOLE config — Schema defaults are NOT re-applied
 # on override — so every key the guard row needs is restated here. The grill
 # row keeps its defaults and is not restated.
-- id: doublecheck-guard
+- id: perrylink-doublecheck-guard
   config:
     intensity: block
     modules:

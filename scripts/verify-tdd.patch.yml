@@ -1,5 +1,5 @@
 # v0.2 acceptance overlay: block + red/green gates on (whole-row config restated).
-- id: doublecheck-guard
+- id: perrylink-doublecheck-guard
   config:
     intensity: block
     modules:

@@ -1,5 +1,5 @@
 # v0.3 acceptance overlay: block + all three gates on (whole-row config restated).
-- id: doublecheck-guard
+- id: perrylink-doublecheck-guard
   config:
     intensity: block
     modules:

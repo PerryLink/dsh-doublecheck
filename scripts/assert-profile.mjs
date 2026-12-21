@@ -16,8 +16,8 @@ const text = await readFile(file, 'utf8')
 
 const checks = [
   ['bundle layer', /^# == dsh-doublecheck$/m, true],
-  ['grill row', /^- id: doublecheck-grill$/m, true],
-  ['guard row', /^- id: doublecheck-guard$/m, true],
+  ['grill row', /^- id: perrylink-doublecheck-grill$/m, true],
+  ['guard row', /^- id: perrylink-doublecheck-guard$/m, true],
   ['FAILED marker', /FAILED/, false],
 ]
 const failures = []
