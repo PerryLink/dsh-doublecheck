@@ -23,3 +23,9 @@ export { BundledSkillProvider, parseSkillAsset, PROVIDER_NAME } from './grill/pr
 // Type-only re-export: keeps the `doublecheck` SessionProjectionMap merge
 // edge in the emitted index.d.ts, so consumers receive the projection key's type.
 export type * from './types.ts'
+
+// Package-root plugin surface: the installable rows live at the ./grill and
+// ./guard subpath exports. This no-op entry keeps the package-root row in the
+// bundle Patch valid without loading a second functional plugin.
+export const name = 'doublecheck'
+export function apply(): void {}

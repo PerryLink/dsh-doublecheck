@@ -4,6 +4,11 @@
 # patch restates only deliberate deviations, and a patch replaces a row's
 # WHOLE config, so an override here must restate every key it needs.
 - insert:
+    # Package-root row: registry policy requires a root entry when the Patch
+    # also inserts package subpaths. This row is a no-op domain module; the
+    # functional rows are the grill and guard entries below.
+    - id: perrylink-doublecheck-root
+      name: 'dsh-doublecheck'
     # The grill module: the bundled grill-requirements skill and the
     # model-facing spec/catalog/report tools. Disable this row to remove
     # the skill and tools together.

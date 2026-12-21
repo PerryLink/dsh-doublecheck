@@ -17,3 +17,5 @@ export * from './domain/checklist-guard.js';
 export { renderSpecMarkdown } from './grill/index.js';
 export { BundledSkillProvider, parseSkillAsset, PROVIDER_NAME } from './grill/provider.js';
 export type * from './types.js';
+export declare const name = "doublecheck";
+export declare function apply(): void;

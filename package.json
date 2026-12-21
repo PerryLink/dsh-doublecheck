@@ -24,11 +24,11 @@
     },
     "./grill": {
       "types": "./lib/grill/index.d.ts",
-      "import": "./lib/grill/index.js"
+      "default": "./lib/grill/index.js"
     },
     "./guard": {
       "types": "./lib/guard/index.d.ts",
-      "import": "./lib/guard/index.js"
+      "default": "./lib/guard/index.js"
     },
     "./invariant": {
       "types": "./lib/invariant.d.ts",
