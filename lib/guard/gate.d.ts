@@ -80,7 +80,7 @@ export interface GateConfig {
         minCoveragePct: number;
         /** Regex (one capture group) parsing a coverage percentage from test output. */
         coveragePattern: string;
-        /** The dsh-eval (dsh-auto-review eval engine) report fold. */
+        /** The report fold from the dsh-auto-review evaluation engine. */
         evalReports: EvalReportsConfig;
     };
     /** The implementation-consistency phase (local forked reviewer). */
