@@ -1,23 +1,9 @@
 [
   {
-    "path": "docs/assets/dsh-doublecheck-hero.png",
-    "kind": "hero",
-    "alt": "dsh-doublecheck terminal output",
-    "caption": "Illustrative mockup: rendered from dsh-doublecheck test run; 242 tests passed.",
-    "illustrative": true
-  },
-  {
-    "path": "docs/assets/dsh-doublecheck-demo.gif",
-    "kind": "demo",
-    "alt": "Animated dsh-doublecheck terminal session",
-    "caption": "Illustrative mockup: The same run, assembled line by line.",
-    "illustrative": true
-  },
-  {
     "path": "docs/assets/dsh-doublecheck-tool-card-2026-12-13.png",
     "kind": "tool-result-card",
     "alt": "dsh-doublecheck real tool-result card: the doublecheck_skills call expanded in the DeepSeek Harness Web UI, showing its input arguments and the tool's genuine built-in discipline-skill catalog (four skills: delivery-proof / delivery-review / grill-requirements / red-green-tdd, each with its when-to-use description)",
-    "caption": "Real screenshot (2026-12-13, DSH <code>dsh-v0.3.0-rc.1</code>): the Web UI rendering of the <code>doublecheck_skills</code> tool result — the input is the four discipline skills bundled under the repo's `skills/` and the output is the tool's genuine built-in discipline-skill catalog (four skills: delivery-proof / delivery-review / grill-requirements / red-green-tdd, each with its when-to-use description). The session is a fixture built from the real tool output and loaded by the host, not a mockup.",
+    "caption": "Real screenshot (2026-12-13, DSH dsh-v0.3.0-rc.1): the Web UI rendering of the doublecheck_skills tool result — the input is the four discipline skills bundled under the repo's skills/ and the output is the tool's genuine built-in discipline-skill catalog (four skills: delivery-proof / delivery-review / grill-requirements / red-green-tdd, each with its when-to-use description). The session is a fixture built from the real tool output and loaded by the host, not a mockup.",
     "real": true,
     "dsh_version": "dsh-v0.3.0-rc.1",
     "captured_at": "2026-12-13T13:56:51.889Z",

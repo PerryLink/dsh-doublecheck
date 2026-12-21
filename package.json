@@ -54,6 +54,7 @@
     "README-hi.md",
     "LICENSE",
     "PRIVACY.md",
+    "docs/*.md",
     "docs/assets/*",
     "icon.svg",
     "locale/*.json"
@@ -79,7 +80,6 @@
     "pack:check": "pnpm run build && pnpm pack"
   },
   "keywords": [
-    "dsh",
     "dsh-plugin",
     "deepseek-harness",
     "engineering-discipline",
@@ -103,7 +103,11 @@
     "capabilities": [
       "tools:register"
     ],
-    "labels": []
+    "labels": [
+      "quality-gate",
+      "verification",
+      "delivery"
+    ]
   },
   "dshWorkshop": {
     "schema": "omdsh-workshop-package/v1",
