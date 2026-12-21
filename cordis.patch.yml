@@ -7,7 +7,7 @@
     # The grill module: the bundled grill-requirements skill and the
     # model-facing spec/catalog/report tools. Disable this row to remove
     # the skill and tools together.
-    - id: doublecheck-grill
+    - id: perrylink-doublecheck-grill
       name: 'dsh-doublecheck/grill'
 
     # The discipline guard: the grill gate (requirements-less edits on vague
@@ -15,5 +15,5 @@
     # review (modules.adversary: a forked critic audits the delivery once it
     # reaches green). All gates can be switched off per session with
     # /doublecheck on|off (durable, survives restore).
-    - id: doublecheck-guard
+    - id: perrylink-doublecheck-guard
       name: 'dsh-doublecheck/guard'
