@@ -12,7 +12,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)))
-const FILES = ['README-en.md', 'README.md']
+const FILES = ['README-en.md', 'README.md', 'README-es.md', 'README-pt.md', 'README-hi.md']
 const INSTALL_COMMAND = 'dsh plugin --profile web add dsh-doublecheck'
 
 const failures = []
@@ -54,7 +54,7 @@ if (source === undefined) process.exit(1)
 const expectedSections = sectionCount(source)
 const expectedKeys = configKeysOf(source)
 
-for (let index = 1; index < FILES.length; index++) {
+for (let index = 0; index < FILES.length; index++) {
   const file = FILES[index]
   const text = contents[index]
   if (text === undefined || text === '') continue
