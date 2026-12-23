@@ -16,6 +16,7 @@ export * from './domain/vocabulary.ts'
 export * from './domain/report.ts'
 export * from './domain/gate.ts'
 export * from './domain/checklist-guard.ts'
+export * from './domain/delivery-dossier.ts'
 // Consumer: the grill/guard rows consume the domain folds above; renderSpecMarkdown turns specs into model-facing text for the contract tools.
 export { renderSpecMarkdown } from './grill/index.ts'
 // Service Provider: BundledSkillProvider supplies the bundled grill-requirements skill to the doublecheck-grill row.

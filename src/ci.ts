@@ -8,24 +8,46 @@
  * gate — it only serializes the already-settled state — so the gate runner
  * and the evidence folds stay exactly as they are.
  *
+ * Optionally writes a redaction-safe `DeliveryDossier / REP v1` JSON file
+ * when `--dossier-out <file>` is supplied.
+ *
  * Usage:
  *   doublecheck-gate --format json --input gate-report.json
  *   doublecheck-gate --format sarif < gate-report.json
+ *   doublecheck-gate --format json --input gate-report.json --dossier-out dossier.json
  *
  * Exit code: 0 = deliverable, 1 = rework, 2 = usage/parse error.
  *
  * @module dsh-doublecheck/ci
  */
 
-import { readFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { dirname } from 'node:path'
+import {
+  DEFAULT_MAX_ATTEMPTS,
+  buildDeliveryDossierFromGateState,
+  validateDeliveryDossier,
+} from './domain/delivery-dossier.ts'
 import { renderGateReportJson, renderGateReportSarif, type GateState } from './domain/gate.ts'
 
-const USAGE = 'usage: doublecheck-gate [--format json|sarif] [--input <file>]'
+const USAGE =
+  'usage: doublecheck-gate [--format json|sarif] [--input <file>] [--dossier-out <file>] [--dossier-id <id>]'
 
-/** Parse CLI arguments into `{ format, input, help }`. */
-function parseArgs(argv: string[]): { format: 'json' | 'sarif'; input: string | null; help: boolean } {
+interface ParsedCliArgs {
+  format: 'json' | 'sarif'
+  input: string | null
+  dossierOut: string | null
+  dossierId: string | null
+  help: boolean
+}
+
+/** Parse CLI arguments into `{ format, input, dossierOut, dossierId, help }`. */
+function parseArgs(argv: string[]): ParsedCliArgs {
   let format: 'json' | 'sarif' = 'json'
   let input: string | null = null
+  let dossierOut: string | null = null
+  let dossierId: string | null = null
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index]
     if (arg === '--format' || arg === '-f') {
@@ -37,15 +59,23 @@ function parseArgs(argv: string[]): { format: 'json' | 'sarif'; input: string | 
       input = argv[index + 1] ?? null
       if (input === null) throw new Error('--input requires a file path')
       index += 1
+    } else if (arg === '--dossier-out') {
+      dossierOut = argv[index + 1] ?? null
+      if (dossierOut === null) throw new Error('--dossier-out requires a file path')
+      index += 1
+    } else if (arg === '--dossier-id') {
+      dossierId = argv[index + 1] ?? null
+      if (dossierId === null) throw new Error('--dossier-id requires an identifier')
+      index += 1
     } else if (arg === '--help' || arg === '-h') {
-      return { format, input, help: true }
+      return { format, input, dossierOut, dossierId, help: true }
     } else if (!arg.startsWith('-')) {
       input = arg
     } else {
       throw new Error(`unknown argument ${JSON.stringify(arg)}`)
     }
   }
-  return { format, input, help: false }
+  return { format, input, dossierOut, dossierId, help: false }
 }
 
 /** Read the gate-state JSON from the input file or stdin (fd 0). */
@@ -54,18 +84,50 @@ function readState(input: string | null): GateState {
   return JSON.parse(raw) as GateState
 }
 
+/** Export a validated DeliveryDossier / REP v1 JSON derived from the settled gate state. */
+function writeDossier(state: GateState, dossierOut: string, dossierId: string | null): void {
+  const safeId = dossierId ?? `dossier-ci-${createHash('sha256').update(state.at || 'ci', 'utf8').digest('hex').slice(0, 12)}`
+  const contractSha256 = `sha256:${createHash('sha256').update(renderGateReportJson(state), 'utf8').digest('hex')}`
+  const dossier = buildDeliveryDossierFromGateState({
+    dossierId: safeId,
+    gateState: state,
+    acceptanceContract: {
+      contractId: 'doublecheck-ci-gate',
+      contractSha256,
+      anchorSource: 'native_session_log',
+      anchorRef: 'ci:gate-report',
+      maxAttempts: DEFAULT_MAX_ATTEMPTS,
+      wallClockTimeoutMs: 60_000,
+      failHashCircuitBreaker: true,
+    },
+    attemptCount: 1,
+    elapsedMs: 0,
+  })
+  const validation = validateDeliveryDossier(dossier)
+  if (!validation.ok) {
+    throw new Error(`generated DeliveryDossier failed validation: ${validation.errors.join('; ')}`)
+  }
+  mkdirSync(dirname(dossierOut), { recursive: true })
+  writeFileSync(dossierOut, `${JSON.stringify(dossier, null, 2)}\n`, 'utf8')
+}
+
 /** Render and print the report, returning the process exit code. */
 function main(argv: string[]): number {
   let format: 'json' | 'sarif'
   let input: string | null
+  let dossierOut: string | null
+  let dossierId: string | null
   try {
     let help: boolean
-    ;({ format, input, help } = parseArgs(argv))
+    ;({ format, input, dossierOut, dossierId, help } = parseArgs(argv))
     if (help) {
       process.stdout.write(`${USAGE}\n`)
       return 0
     }
     const state = readState(input)
+    if (dossierOut !== null) {
+      writeDossier(state, dossierOut, dossierId)
+    }
     process.stdout.write((format === 'sarif' ? renderGateReportSarif : renderGateReportJson)(state) + '\n')
     return state.verdict === 'rework' ? 1 : 0
   } catch (error) {

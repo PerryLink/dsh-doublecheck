@@ -8,9 +8,13 @@
  * gate — it only serializes the already-settled state — so the gate runner
  * and the evidence folds stay exactly as they are.
  *
+ * Optionally writes a redaction-safe `DeliveryDossier / REP v1` JSON file
+ * when `--dossier-out <file>` is supplied.
+ *
  * Usage:
  *   doublecheck-gate --format json --input gate-report.json
  *   doublecheck-gate --format sarif < gate-report.json
+ *   doublecheck-gate --format json --input gate-report.json --dossier-out dossier.json
  *
  * Exit code: 0 = deliverable, 1 = rework, 2 = usage/parse error.
  *

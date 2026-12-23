@@ -14,6 +14,7 @@ export * from './domain/vocabulary.js';
 export * from './domain/report.js';
 export * from './domain/gate.js';
 export * from './domain/checklist-guard.js';
+export * from './domain/delivery-dossier.js';
 export { renderSpecMarkdown } from './grill/index.js';
 export { BundledSkillProvider, parseSkillAsset, PROVIDER_NAME } from './grill/provider.js';
 export type * from './types.js';
