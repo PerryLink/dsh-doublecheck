@@ -93,11 +93,24 @@ describe('doublecheck-gate CLI', () => {
     try {
       const passIn = join(dir, 'pass.json')
       const passOut = join(dir, 'dossier-pass.json')
+      const passMdOut = join(dir, 'dossier-pass.md')
       writeFileSync(passIn, JSON.stringify(sampleState('deliverable')), 'utf8')
 
       const passRes = spawnSync(
         process.execPath,
-        [CLI, '--format', 'json', '--input', passIn, '--dossier-out', passOut, '--dossier-id', 'dossier-ci-pass'],
+        [
+          CLI,
+          '--format',
+          'json',
+          '--input',
+          passIn,
+          '--dossier-out',
+          passOut,
+          '--dossier-md-out',
+          passMdOut,
+          '--dossier-id',
+          'dossier-ci-pass',
+        ],
         { encoding: 'utf8' },
       )
       expect(passRes.status).toBe(0)
@@ -107,6 +120,11 @@ describe('doublecheck-gate CLI', () => {
       expect(passDossier.schema).toBe('dsh-delivery-dossier-rep/1.0')
       expect(passDossier.dossierId).toBe('dossier-ci-pass')
       expect(passDossier.verdict).toBe('PASS')
+
+      const passMd = readFileSync(passMdOut, 'utf8')
+      expect(passMd).toContain('# Delivery Dossier (dossier-ci-pass)')
+      expect(passMd).toContain('`consistency.diff-check`')
+      expect(passMd).not.toContain('SENSITIVE_SESSION_EVIDENCE_DO_NOT_EXPORT')
 
       const failIn = join(dir, 'fail.json')
       const failOut = join(dir, 'dossier-fail.json')

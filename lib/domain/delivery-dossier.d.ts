@@ -167,3 +167,8 @@ export declare function buildDeliveryDossierFromGateState(input: BuildDossierFro
  * `blockedEnvCode` consistency, and `EvalFeedback` <= 1024-byte & ordering rules.
  */
 export declare function validateDeliveryDossier(dossier: unknown): DossierValidationResult;
+/**
+ * Renders a redaction-safe Markdown human-machine sign-off dossier from a
+ * validated {@link DeliveryDossier} (IDs, hashes, statuses, and pointers only).
+ */
+export declare function renderDeliveryDossierMarkdown(dossier: DeliveryDossier): string;

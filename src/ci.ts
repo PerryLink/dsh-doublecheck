@@ -27,26 +27,29 @@ import { dirname } from 'node:path'
 import {
   DEFAULT_MAX_ATTEMPTS,
   buildDeliveryDossierFromGateState,
+  renderDeliveryDossierMarkdown,
   validateDeliveryDossier,
 } from './domain/delivery-dossier.ts'
 import { renderGateReportJson, renderGateReportSarif, type GateState } from './domain/gate.ts'
 
 const USAGE =
-  'usage: doublecheck-gate [--format json|sarif] [--input <file>] [--dossier-out <file>] [--dossier-id <id>]'
+  'usage: doublecheck-gate [--format json|sarif] [--input <file>] [--dossier-out <file>] [--dossier-md-out <file>] [--dossier-id <id>]'
 
 interface ParsedCliArgs {
   format: 'json' | 'sarif'
   input: string | null
   dossierOut: string | null
+  dossierMdOut: string | null
   dossierId: string | null
   help: boolean
 }
 
-/** Parse CLI arguments into `{ format, input, dossierOut, dossierId, help }`. */
+/** Parse CLI arguments into `{ format, input, dossierOut, dossierMdOut, dossierId, help }`. */
 function parseArgs(argv: string[]): ParsedCliArgs {
   let format: 'json' | 'sarif' = 'json'
   let input: string | null = null
   let dossierOut: string | null = null
+  let dossierMdOut: string | null = null
   let dossierId: string | null = null
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index]
@@ -63,19 +66,23 @@ function parseArgs(argv: string[]): ParsedCliArgs {
       dossierOut = argv[index + 1] ?? null
       if (dossierOut === null) throw new Error('--dossier-out requires a file path')
       index += 1
+    } else if (arg === '--dossier-md-out') {
+      dossierMdOut = argv[index + 1] ?? null
+      if (dossierMdOut === null) throw new Error('--dossier-md-out requires a file path')
+      index += 1
     } else if (arg === '--dossier-id') {
       dossierId = argv[index + 1] ?? null
       if (dossierId === null) throw new Error('--dossier-id requires an identifier')
       index += 1
     } else if (arg === '--help' || arg === '-h') {
-      return { format, input, dossierOut, dossierId, help: true }
+      return { format, input, dossierOut, dossierMdOut, dossierId, help: true }
     } else if (!arg.startsWith('-')) {
       input = arg
     } else {
       throw new Error(`unknown argument ${JSON.stringify(arg)}`)
     }
   }
-  return { format, input, dossierOut, dossierId, help: false }
+  return { format, input, dossierOut, dossierMdOut, dossierId, help: false }
 }
 
 /** Read the gate-state JSON from the input file or stdin (fd 0). */
@@ -84,8 +91,13 @@ function readState(input: string | null): GateState {
   return JSON.parse(raw) as GateState
 }
 
-/** Export a validated DeliveryDossier / REP v1 JSON derived from the settled gate state. */
-function writeDossier(state: GateState, dossierOut: string, dossierId: string | null): void {
+/** Export a validated DeliveryDossier / REP v1 JSON and/or Markdown derived from the settled gate state. */
+function writeDossier(
+  state: GateState,
+  dossierOut: string | null,
+  dossierMdOut: string | null,
+  dossierId: string | null,
+): void {
   const safeId = dossierId ?? `dossier-ci-${createHash('sha256').update(state.at || 'ci', 'utf8').digest('hex').slice(0, 12)}`
   const contractSha256 = `sha256:${createHash('sha256').update(renderGateReportJson(state), 'utf8').digest('hex')}`
   const dossier = buildDeliveryDossierFromGateState({
@@ -107,8 +119,14 @@ function writeDossier(state: GateState, dossierOut: string, dossierId: string | 
   if (!validation.ok) {
     throw new Error(`generated DeliveryDossier failed validation: ${validation.errors.join('; ')}`)
   }
-  mkdirSync(dirname(dossierOut), { recursive: true })
-  writeFileSync(dossierOut, `${JSON.stringify(dossier, null, 2)}\n`, 'utf8')
+  if (dossierOut !== null) {
+    mkdirSync(dirname(dossierOut), { recursive: true })
+    writeFileSync(dossierOut, `${JSON.stringify(dossier, null, 2)}\n`, 'utf8')
+  }
+  if (dossierMdOut !== null) {
+    mkdirSync(dirname(dossierMdOut), { recursive: true })
+    writeFileSync(dossierMdOut, renderDeliveryDossierMarkdown(dossier), 'utf8')
+  }
 }
 
 /** Render and print the report, returning the process exit code. */
@@ -116,17 +134,18 @@ function main(argv: string[]): number {
   let format: 'json' | 'sarif'
   let input: string | null
   let dossierOut: string | null
+  let dossierMdOut: string | null
   let dossierId: string | null
   try {
     let help: boolean
-    ;({ format, input, dossierOut, dossierId, help } = parseArgs(argv))
+    ;({ format, input, dossierOut, dossierMdOut, dossierId, help } = parseArgs(argv))
     if (help) {
       process.stdout.write(`${USAGE}\n`)
       return 0
     }
     const state = readState(input)
-    if (dossierOut !== null) {
-      writeDossier(state, dossierOut, dossierId)
+    if (dossierOut !== null || dossierMdOut !== null) {
+      writeDossier(state, dossierOut, dossierMdOut, dossierId)
     }
     process.stdout.write((format === 'sarif' ? renderGateReportSarif : renderGateReportJson)(state) + '\n')
     return state.verdict === 'rework' ? 1 : 0

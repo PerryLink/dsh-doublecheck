@@ -500,3 +500,57 @@ export function validateDeliveryDossier(dossier: unknown): DossierValidationResu
 
   return { ok: errors.length === 0, errors }
 }
+
+/**
+ * Renders a redaction-safe Markdown human-machine sign-off dossier from a
+ * validated {@link DeliveryDossier} (IDs, hashes, statuses, and pointers only).
+ */
+export function renderDeliveryDossierMarkdown(dossier: DeliveryDossier): string {
+  const lines: string[] = [
+    `# Delivery Dossier (${dossier.dossierId})`,
+    '',
+    `- **Schema**: \`${dossier.schema}\``,
+    `- **Created At**: \`${dossier.createdAt}\``,
+    `- **Verdict**: **${dossier.verdict}**${dossier.blockedEnvCode ? ` (\`${dossier.blockedEnvCode}\`)` : ''}`,
+    `- **Attempts / Elapsed**: ${dossier.attemptCount} / ${dossier.acceptanceContract.maxAttempts} attempts, ${dossier.elapsedMs} ms (timeout ${dossier.acceptanceContract.wallClockTimeoutMs} ms)`,
+    `- **Contract**: \`${dossier.acceptanceContract.contractId}\` (\`${dossier.acceptanceContract.contractSha256}\`)`,
+    `- **Redaction Boundary**: \`${dossier.redactionBoundary.contentMode}\` (rawPrompt=${String(dossier.redactionBoundary.containsRawPrompt)}, sensitiveBody=${String(dossier.redactionBoundary.containsSensitiveBody)})`,
+    '',
+    '## Checks',
+    '',
+    '| Check ID | Status | Deterministic | Needs Human Review | Skip / Degradation Reason |',
+    '| :--- | :--- | :---: | :---: | :--- |',
+  ]
+
+  for (const check of dossier.checks) {
+    lines.push(
+      `| \`${check.checkId}\` | \`${check.status}\` | ${check.deterministic ? 'yes' : 'no'} | ${check.needsHumanReview ? 'yes' : 'no'} | ${check.skipReason ? `\`${check.skipReason}\`` : '-'} |`,
+    )
+  }
+
+  if (dossier.artifacts.length > 0) {
+    lines.push(
+      '',
+      '## Artifacts',
+      '',
+      '| Artifact ID | Role | Path | SHA-256 | Bytes | Synthetic |',
+      '| :--- | :--- | :--- | :--- | ---: | :---: |',
+    )
+    for (const art of dossier.artifacts) {
+      lines.push(
+        `| \`${art.artifactId}\` | \`${art.role}\` | \`${art.path}\` | \`${art.sha256}\` | ${art.bytes} | ${art.synthetic ? 'yes' : 'no'} |`,
+      )
+    }
+  }
+
+  lines.push(
+    '',
+    '## Human Sign-Off',
+    '',
+    '- [ ] Verified all `not-run`, `unverified`, and `skipped_unsupported` items were reviewed manually where required.',
+    '- [ ] Confirmed no raw prompts or sensitive document bodies were exported into this dossier.',
+    '',
+  )
+
+  return lines.join('\n')
+}
