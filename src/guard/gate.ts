@@ -67,7 +67,7 @@ import {
 } from '../domain/gate.ts'
 import type { ReviewFinding } from '../domain/vocabulary.ts'
 import { sortFindings } from './review.ts'
-import type { GuardActivationService } from './activation.ts'
+import { parseGuardSubagentJson, type GuardActivationService, type GuardSubagentResult } from './activation.ts'
 import { buildActivationSpec, hostAgentOptions } from './activation-compat.ts'
 import { resolveReviewerPreset } from './readonly-preset.ts'
 import type { GuardProse, ProseLanguage } from './prose.ts'
@@ -376,6 +376,13 @@ async function runLocalReviewer(
   let run: SubagentRun
   try {
     const activation = subagents as typeof subagents & GuardActivationService
+    const providerCapabilities = typeof activation.getProvider === 'function'
+      ? activation.getProvider(reviewer.provider)?.capabilities
+      : undefined
+    const useStructuredOutput = providerCapabilities?.outputSchema !== false
+    const taskText = useStructuredOutput
+      ? task
+      : `${task}\n\nRespond ONLY with a single JSON object matching { "findings": [...] } (no surrounding prose).`
     const agentOptions = hostAgentOptions(reviewer.model, reviewer.reasoningEffort)
     if (typeof activation.startActivation === 'function') {
       const preset = await resolveReviewerPreset(ctx, reviewer.preset)
@@ -385,9 +392,9 @@ async function runLocalReviewer(
       const started = await activation.startActivation(buildActivationSpec({
         provider: reviewer.provider,
         label,
-        prompt: [{ type: 'text', text: task }],
+        prompt: [{ type: 'text', text: taskText }],
         parent: agent,
-        outputSchema: GATE_FINDINGS_SCHEMA,
+        ...useStructuredOutput ? { outputSchema: GATE_FINDINGS_SCHEMA } : {},
         agentPreset: preset,
         ...agentOptions === undefined ? {} : { agentOptions },
         signal: runSignal,
@@ -398,11 +405,11 @@ async function runLocalReviewer(
       const legacy = subagents as unknown as { start: (provider: string, options: Record<string, unknown>) => Promise<SubagentRun> }
       run = await legacy.start(reviewer.provider, {
         label,
-        prompt: [{ type: 'text', text: task }],
+        prompt: [{ type: 'text', text: taskText }],
         parent: agent,
         signal: runSignal,
         ...agentOptions === undefined ? {} : { agentOptions },
-        outputSchema: GATE_FINDINGS_SCHEMA,
+        ...useStructuredOutput ? { outputSchema: GATE_FINDINGS_SCHEMA } : {},
         toolFilter: { allow: reviewer.tools },
       })
     }
@@ -422,7 +429,7 @@ async function runLocalReviewer(
     if (result.stopReason !== 'completed') {
       return { findings: null, unavailable: `stopped (${result.stopReason})` }
     }
-    const structured = result.structured as { findings?: unknown } | undefined
+    const structured = parseGuardSubagentJson(result as unknown as GuardSubagentResult) as { findings?: unknown } | undefined
     const raw = structured?.findings
     if (!Array.isArray(raw)) {
       return { findings: null, unavailable: 'the reviewer returned no structured findings' }

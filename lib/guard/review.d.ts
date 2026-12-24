@@ -57,6 +57,14 @@ export declare function sortFindings(findings: readonly ReviewFinding[]): Review
 /** Render structured findings as the model-facing review text. */
 export declare function renderFindings(findings: readonly ReviewFinding[], prose?: GuardProse, totalCount?: number): string;
 /**
+ * Feature-detect a DSH 0.4.0+ auxiliary Auto-review model when no explicit
+ * `adversaryModel` is configured. Returns `undefined` on 0.3.x hosts or when
+ * no auxiliary route is configured.
+ * @param ctx - plugin context carrying optional auxiliary model services.
+ * @returns the auxiliary model id if configured, otherwise `undefined`.
+ */
+export declare function resolveAuxiliaryAdversaryModel(ctx: Context | undefined): string | undefined;
+/**
  * Run one adversary review for the given agent and settle it to an
  * injectable outcome. Failures of the review mechanism itself (provider
  * missing, run aborted, model failure) settle as `unavailable` with an

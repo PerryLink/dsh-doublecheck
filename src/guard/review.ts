@@ -21,7 +21,7 @@ import type { SubagentRun } from '@deepseek-ai/dsh-subagent'
 import type { ObjectJsonSchema } from '@deepseek-ai/dsh-tools'
 import type { ReviewFinding, ReviewVerdict } from '../domain/vocabulary.ts'
 import { PROSE, type GuardProse, type ProseLanguage } from './prose.ts'
-import type { GuardActivationService } from './activation.ts'
+import { parseGuardSubagentJson, type GuardActivationService, type GuardSubagentResult } from './activation.ts'
 import { buildActivationSpec, hostAgentOptions } from './activation-compat.ts'
 import { resolveReviewerPreset } from './readonly-preset.ts'
 
@@ -116,6 +116,43 @@ export function renderFindings(findings: readonly ReviewFinding[], prose: GuardP
 }
 
 /**
+ * Feature-detect a DSH 0.4.0+ auxiliary Auto-review model when no explicit
+ * `adversaryModel` is configured. Returns `undefined` on 0.3.x hosts or when
+ * no auxiliary route is configured.
+ * @param ctx - plugin context carrying optional auxiliary model services.
+ * @returns the auxiliary model id if configured, otherwise `undefined`.
+ */
+export function resolveAuxiliaryAdversaryModel(ctx: Context | undefined): string | undefined {
+  if (ctx === undefined || typeof ctx.get !== 'function') return undefined
+  const get = ctx.get as unknown as (name: string) => unknown
+  const extract = (candidate: unknown): string | undefined => {
+    if (typeof candidate === 'string' && candidate.length > 0) return candidate
+    if (candidate === null || typeof candidate !== 'object') return undefined
+    const model = (candidate as { model?: unknown }).model
+    return typeof model === 'string' && model.length > 0 ? model : undefined
+  }
+  const probe = (host: unknown): string | undefined => {
+    if (host === null || typeof host !== 'object') return undefined
+    const obj = host as Record<string, unknown>
+    for (const key of ['autoReview', 'auto-review', 'auto_review']) {
+      for (const method of ['resolve', 'get', 'getRoute', 'resolveAuxiliary', 'getAuxiliaryRoute']) {
+        const fn = obj[method]
+        if (typeof fn === 'function') {
+          const hit = extract((fn as (k: string) => unknown).call(obj, key))
+          if (hit !== undefined) return hit
+        }
+      }
+      const aux = obj.auxiliary as Record<string, unknown> | undefined
+      const auxModels = obj.auxiliaryModels as Record<string, unknown> | undefined
+      const direct = extract(obj[key]) ?? extract(aux?.[key]) ?? extract(auxModels?.[key])
+      if (direct !== undefined) return direct
+    }
+    return undefined
+  }
+  return probe(get.call(ctx, 'auxiliaryModels')) ?? probe(get.call(ctx, 'llmAuxiliary')) ?? probe(get.call(ctx, 'llm'))
+}
+
+/**
  * Run one adversary review for the given agent and settle it to an
  * injectable outcome. Failures of the review mechanism itself (provider
  * missing, run aborted, model failure) settle as `unavailable` with an
@@ -144,7 +181,15 @@ export async function runAdversaryReview(
   let run: SubagentRun
   try {
     const activation = subagents as typeof subagents & GuardActivationService
-    const agentOptions = hostAgentOptions(config.adversaryModel, config.adversaryReasoningEffort)
+    const providerCapabilities = typeof activation.getProvider === 'function'
+      ? activation.getProvider(config.adversaryProvider)?.capabilities
+      : undefined
+    const useStructuredOutput = providerCapabilities?.outputSchema !== false
+    const taskText = useStructuredOutput
+      ? prose.criticTask
+      : `${prose.criticTask}\n\nRespond ONLY with a single JSON object matching { "findings": [...] } (no surrounding prose).`
+    const effectiveModel = config.adversaryModel ?? resolveAuxiliaryAdversaryModel(ctx) ?? null
+    const agentOptions = hostAgentOptions(effectiveModel, config.adversaryReasoningEffort)
     if (typeof activation.startActivation === 'function') {
       const preset = await resolveReviewerPreset(ctx, config.adversaryPreset)
       if (preset === undefined) {
@@ -153,9 +198,9 @@ export async function runAdversaryReview(
       const started = await activation.startActivation(buildActivationSpec({
         provider: config.adversaryProvider,
         label: 'doublecheck-adversary',
-        prompt: [{ type: 'text', text: prose.criticTask }],
+        prompt: [{ type: 'text', text: taskText }],
         parent: agent,
-        outputSchema: REVIEW_OUTPUT_SCHEMA,
+        ...useStructuredOutput ? { outputSchema: REVIEW_OUTPUT_SCHEMA } : {},
         agentPreset: preset,
         ...agentOptions === undefined ? {} : { agentOptions },
         signal,
@@ -166,11 +211,11 @@ export async function runAdversaryReview(
       const legacy = subagents as unknown as { start: (provider: string, options: Record<string, unknown>) => Promise<SubagentRun> }
       run = await legacy.start(config.adversaryProvider, {
         label: 'doublecheck-adversary',
-        prompt: [{ type: 'text', text: prose.criticTask }],
+        prompt: [{ type: 'text', text: taskText }],
         parent: agent,
         signal,
         ...agentOptions === undefined ? {} : { agentOptions },
-        outputSchema: REVIEW_OUTPUT_SCHEMA,
+        ...useStructuredOutput ? { outputSchema: REVIEW_OUTPUT_SCHEMA } : {},
         toolFilter: { allow: config.adversaryTools },
       })
     }
@@ -206,9 +251,9 @@ async function settleResult(run: SubagentRun, signal: AbortSignal, prose: GuardP
       text: prose.reviewUnavailableStopped(result.stopReason),
     }
   }
-  // The seam validates `structured` against the requested schema before a
-  // completed run settles, so the typed reading needs no re-validation.
-  const structured = result.structured as { findings?: unknown } | undefined
+  // DSH 0.3.x populates `result.structured`; DSH 0.4.0+ removed subagent
+  // structured output so callers parse JSON from the child's final reply.
+  const structured = parseGuardSubagentJson(result as unknown as GuardSubagentResult) as { findings?: unknown } | undefined
   const raw = structured?.findings
   if (!Array.isArray(raw)) {
     return { verdict: 'unavailable', findings: [], text: outputText(result.output, prose.reviewUnavailableNoFindings) }
