@@ -47,36 +47,57 @@ describe('DSH 0.4.0 subagent final-reply JSON parsing', () => {
   })
 })
 
-describe('DSH 0.4.0 auxiliary Auto-review model probing', () => {
-  it('resolves model from singular ctx.get("auxiliaryModel") (real DSH 0.4.0-alpha.1 service key)', () => {
+describe('DSH 0.4.0 auxiliary Auto-review model via AuxiliaryModel.bindSlot', () => {
+  it('binds a slot via AuxiliaryModel.bindSlot and awaits slot.resolve() once per context', async () => {
+    let bindCalls = 0
+    let resolveCalls = 0
+    class FakeAuxiliaryModel {
+      static bindSlot(_ctx: Context, task: { id: string; defaultModel: string }) {
+        bindCalls += 1
+        expect(task.id).toBe('dsh-doublecheck')
+        expect(task.defaultModel).toBe('primary')
+        return {
+          async resolve() {
+            resolveCalls += 1
+            return {
+              route: { provider: 'deepseek', model: 'deepseek-chat' },
+              requestedEffort: 'inherit',
+              configure: () => undefined,
+            }
+          },
+        }
+      }
+    }
+    const service = new FakeAuxiliaryModel()
     const ctx = {
-      get: (name: string) => name === 'auxiliaryModel'
-        ? { resolve: (key: string) => key === 'autoReview' ? { provider: 'deepseek', model: 'deepseek-chat' } : undefined }
-        : undefined,
+      get: (name: string) => (name === 'auxiliaryModel' ? service : undefined),
     } as unknown as Context
-    expect(resolveAuxiliaryAdversaryModel(ctx)).toBe('deepseek-chat')
+
+    expect(await resolveAuxiliaryAdversaryModel(ctx)).toBe('deepseek-chat')
+    expect(await resolveAuxiliaryAdversaryModel(ctx)).toBe('deepseek-chat')
+    expect(bindCalls).toBe(1)
+    expect(resolveCalls).toBe(2)
   })
 
-  it('resolves model from ctx.get("auxiliaryModels").resolve("autoReview")', () => {
-    const ctx = {
-      get: (name: string) => name === 'auxiliaryModels'
-        ? { resolve: (key: string) => key === 'autoReview' ? { provider: 'deepseek', model: 'deepseek-chat' } : undefined }
-        : undefined,
-    } as unknown as Context
-    expect(resolveAuxiliaryAdversaryModel(ctx)).toBe('deepseek-chat')
-  })
-
-  it('resolves model from ctx.get("llm").auxiliary.autoReview fallback', () => {
-    const ctx = {
-      get: (name: string) => name === 'llm'
-        ? { auxiliary: { autoReview: { model: 'fast-critic' } } }
-        : undefined,
-    } as unknown as Context
-    expect(resolveAuxiliaryAdversaryModel(ctx)).toBe('fast-critic')
-  })
-
-  it('returns undefined on 0.3.x hosts without auxiliary model services', () => {
+  it('returns undefined gracefully on 0.3.x hosts without auxiliaryModel', async () => {
     const ctx = { get: () => undefined } as unknown as Context
-    expect(resolveAuxiliaryAdversaryModel(ctx)).toBeUndefined()
+    expect(await resolveAuxiliaryAdversaryModel(ctx)).toBeUndefined()
+  })
+
+  it('returns undefined gracefully when slot.resolve rejects', async () => {
+    class FailingAuxiliaryModel {
+      static bindSlot() {
+        return {
+          async resolve() {
+            throw new Error('no auxiliary model configured')
+          },
+        }
+      }
+    }
+    const service = new FailingAuxiliaryModel()
+    const ctx = {
+      get: (name: string) => (name === 'auxiliaryModel' ? service : undefined),
+    } as unknown as Context
+    expect(await resolveAuxiliaryAdversaryModel(ctx)).toBeUndefined()
   })
 })

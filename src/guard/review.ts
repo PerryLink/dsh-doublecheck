@@ -115,41 +115,64 @@ export function renderFindings(findings: readonly ReviewFinding[], prose: GuardP
   return lines.join('\n')
 }
 
+interface AuxiliarySlotLike {
+  resolve(primary?: unknown, signal?: AbortSignal): Promise<{
+    readonly route?: { readonly provider?: unknown; readonly model?: unknown }
+    readonly requestedEffort?: unknown
+  }>
+}
+
+const adversaryAuxSlots = new WeakMap<object, AuxiliarySlotLike | null>()
+
 /**
- * Feature-detect a DSH 0.4.0+ auxiliary Auto-review model when no explicit
- * `adversaryModel` is configured. Returns `undefined` on 0.3.x hosts or when
- * no auxiliary route is configured.
- * @param ctx - plugin context carrying optional auxiliary model services.
- * @returns the auxiliary model id if configured, otherwise `undefined`.
+ * Bind and resolve the DSH 0.4.0+ `AuxiliaryModel.bindSlot` task for
+ * `dsh-doublecheck` when no explicit `adversaryModel` is configured. Avoids a
+ * static import of `@deepseek-ai/dsh-auxiliary-model` so 0.3.x hosts keep
+ * loading cleanly.
+ * @param ctx - plugin context carrying optional `auxiliaryModel` service.
+ * @param signal - optional abort signal forwarded to `slot.resolve()`.
+ * @returns the resolved auxiliary model id (and optional effort) or `undefined`.
  */
-export function resolveAuxiliaryAdversaryModel(ctx: Context | undefined): string | undefined {
+export async function resolveAuxiliaryAdversaryModel(
+  ctx: Context | undefined,
+  signal?: AbortSignal,
+): Promise<string | undefined> {
   if (ctx === undefined || typeof ctx.get !== 'function') return undefined
-  const get = ctx.get as unknown as (name: string) => unknown
-  const extract = (candidate: unknown): string | undefined => {
-    if (typeof candidate === 'string' && candidate.length > 0) return candidate
-    if (candidate === null || typeof candidate !== 'object') return undefined
-    const model = (candidate as { model?: unknown }).model
-    return typeof model === 'string' && model.length > 0 ? model : undefined
-  }
-  const probe = (host: unknown): string | undefined => {
-    if (host === null || typeof host !== 'object') return undefined
-    const obj = host as Record<string, unknown>
-    for (const key of ['autoReview', 'auto-review', 'auto_review']) {
-      for (const method of ['resolve', 'get', 'getRoute', 'resolveAuxiliary', 'getAuxiliaryRoute']) {
-        const fn = obj[method]
-        if (typeof fn === 'function') {
-          const hit = extract((fn as (k: string) => unknown).call(obj, key))
-          if (hit !== undefined) return hit
-        }
-      }
-      const aux = obj.auxiliary as Record<string, unknown> | undefined
-      const auxModels = obj.auxiliaryModels as Record<string, unknown> | undefined
-      const direct = extract(obj[key]) ?? extract(aux?.[key]) ?? extract(auxModels?.[key])
-      if (direct !== undefined) return direct
+  let slot = adversaryAuxSlots.get(ctx)
+  if (slot === undefined) {
+    const service = (ctx.get as unknown as (name: string) => unknown)('auxiliaryModel')
+    if (service === null || typeof service !== 'object') return undefined
+    const ctor = (service as { constructor?: { bindSlot?: (c: Context, task: Record<string, unknown>) => AuxiliarySlotLike } }).constructor
+    const bindSlot = typeof ctor?.bindSlot === 'function'
+      ? ctor.bindSlot.bind(ctor)
+      : typeof (service as { bindSlot?: (c: Context, task: Record<string, unknown>) => AuxiliarySlotLike }).bindSlot === 'function'
+        ? (service as { bindSlot: (c: Context, task: Record<string, unknown>) => AuxiliarySlotLike }).bindSlot.bind(service)
+        : undefined
+    if (bindSlot === undefined) {
+      adversaryAuxSlots.set(ctx, null)
+      return undefined
     }
+    try {
+      slot = bindSlot(ctx, {
+        id: 'dsh-doublecheck',
+        defaultModel: 'primary',
+        defaultEffort: 'inherit',
+        label: { en: 'Doublecheck adversary', zh: 'Doublecheck 对抗审查' },
+      })
+      adversaryAuxSlots.set(ctx, slot)
+    } catch {
+      adversaryAuxSlots.set(ctx, null)
+      return undefined
+    }
+  }
+  if (slot === null || typeof slot.resolve !== 'function') return undefined
+  try {
+    const selection = await slot.resolve(undefined, signal)
+    const model = selection?.route?.model
+    return typeof model === 'string' && model.length > 0 ? model : undefined
+  } catch {
     return undefined
   }
-  return probe(get.call(ctx, 'auxiliaryModel')) ?? probe(get.call(ctx, 'auxiliaryModels')) ?? probe(get.call(ctx, 'llmAuxiliary')) ?? probe(get.call(ctx, 'llm'))
 }
 
 /**
@@ -188,7 +211,7 @@ export async function runAdversaryReview(
     const taskText = useStructuredOutput
       ? prose.criticTask
       : `${prose.criticTask}\n\nRespond ONLY with a single JSON object matching { "findings": [...] } (no surrounding prose).`
-    const effectiveModel = config.adversaryModel ?? resolveAuxiliaryAdversaryModel(ctx) ?? null
+    const effectiveModel = config.adversaryModel ?? (await resolveAuxiliaryAdversaryModel(ctx, signal)) ?? null
     const agentOptions = hostAgentOptions(effectiveModel, config.adversaryReasoningEffort)
     if (typeof activation.startActivation === 'function') {
       const preset = await resolveReviewerPreset(ctx, config.adversaryPreset)

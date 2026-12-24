@@ -57,13 +57,15 @@ export declare function sortFindings(findings: readonly ReviewFinding[]): Review
 /** Render structured findings as the model-facing review text. */
 export declare function renderFindings(findings: readonly ReviewFinding[], prose?: GuardProse, totalCount?: number): string;
 /**
- * Feature-detect a DSH 0.4.0+ auxiliary Auto-review model when no explicit
- * `adversaryModel` is configured. Returns `undefined` on 0.3.x hosts or when
- * no auxiliary route is configured.
- * @param ctx - plugin context carrying optional auxiliary model services.
- * @returns the auxiliary model id if configured, otherwise `undefined`.
+ * Bind and resolve the DSH 0.4.0+ `AuxiliaryModel.bindSlot` task for
+ * `dsh-doublecheck` when no explicit `adversaryModel` is configured. Avoids a
+ * static import of `@deepseek-ai/dsh-auxiliary-model` so 0.3.x hosts keep
+ * loading cleanly.
+ * @param ctx - plugin context carrying optional `auxiliaryModel` service.
+ * @param signal - optional abort signal forwarded to `slot.resolve()`.
+ * @returns the resolved auxiliary model id (and optional effort) or `undefined`.
  */
-export declare function resolveAuxiliaryAdversaryModel(ctx: Context | undefined): string | undefined;
+export declare function resolveAuxiliaryAdversaryModel(ctx: Context | undefined, signal?: AbortSignal): Promise<string | undefined>;
 /**
  * Run one adversary review for the given agent and settle it to an
  * injectable outcome. Failures of the review mechanism itself (provider
