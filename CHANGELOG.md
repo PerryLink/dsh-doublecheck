@@ -3,6 +3,16 @@
 
 
 
+## [0.10.0] - 2026-12-24
+
+### Changed
+
+- feat(compat): align auxiliary adversary routing with DSH 0.4.0 AuxiliaryModel.bindSlot
+- fix(compat): probe singular auxiliaryModel key for DSH 0.4.0-alpha.1
+- feat(compat): support DSH 0.4.0 text-JSON subagent fallback and auxiliary review model
+- feat(ci): add --dossier-md-out Markdown delivery dossier export
+- feat(doublecheck): add DeliveryDossier REP v1, compact EvalFeedback (<=1024B), RT-5 rework circuit breaker, and CLI --dossier-out
+
 ## [0.9.48] - 2026-12-23
 
 - Maintenance release: sync the latest repository state, metadata and documentation.
