@@ -149,7 +149,7 @@ export function resolveAuxiliaryAdversaryModel(ctx: Context | undefined): string
     }
     return undefined
   }
-  return probe(get.call(ctx, 'auxiliaryModels')) ?? probe(get.call(ctx, 'llmAuxiliary')) ?? probe(get.call(ctx, 'llm'))
+  return probe(get.call(ctx, 'auxiliaryModel')) ?? probe(get.call(ctx, 'auxiliaryModels')) ?? probe(get.call(ctx, 'llmAuxiliary')) ?? probe(get.call(ctx, 'llm'))
 }
 
 /**

@@ -48,6 +48,15 @@ describe('DSH 0.4.0 subagent final-reply JSON parsing', () => {
 })
 
 describe('DSH 0.4.0 auxiliary Auto-review model probing', () => {
+  it('resolves model from singular ctx.get("auxiliaryModel") (real DSH 0.4.0-alpha.1 service key)', () => {
+    const ctx = {
+      get: (name: string) => name === 'auxiliaryModel'
+        ? { resolve: (key: string) => key === 'autoReview' ? { provider: 'deepseek', model: 'deepseek-chat' } : undefined }
+        : undefined,
+    } as unknown as Context
+    expect(resolveAuxiliaryAdversaryModel(ctx)).toBe('deepseek-chat')
+  })
+
   it('resolves model from ctx.get("auxiliaryModels").resolve("autoReview")', () => {
     const ctx = {
       get: (name: string) => name === 'auxiliaryModels'
