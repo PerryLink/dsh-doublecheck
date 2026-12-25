@@ -10,7 +10,7 @@
 *Delivery quality gate for DeepSeek Harness: grill the requirements, test the implementation, prove the delivery, and gate the handoff with a deliverable/rework decision.*
 
 <!-- automd:compat -->
-DSH `>=0.3.0-rc.4 <0.4.0-0`（已验证 `v0.3.0-rc.4`） · Node `>=24.9.0 <25` · Apache-2.0 · 社区插件，与 DeepSeek 官方无关 · 简体中文 | [English](README-en.md)
+DSH `>=0.3.0-rc.4 <0.5.0-0`（已验证 `v0.3.0-rc.4`） · Node `>=24.9.0 <25` · Apache-2.0 · 社区插件，与 DeepSeek 官方无关 · 简体中文 | [English](README-en.md)
 <!-- /automd:compat -->
 
 <!-- automd:npm-downloads -->
@@ -102,7 +102,7 @@ dsh --profile web --patch ./node_modules/dsh-doublecheck/strict.patch.yml
 
 ## 兼容性
 
-- **DeepSeek Harness**：`>=0.3.0-rc.4 <0.4.0-0`（已验证 `dsh-doublecheck-readonly` 预设注册与 `stateVersion: 3` 投影）。
+- **DeepSeek Harness**：`>=0.3.0-rc.4 <0.5.0-0`（已验证 `dsh-doublecheck-readonly` 预设注册与 `stateVersion: 3` 投影）。
 - **Node.js**：`>=24.9.0 <25`。
 - **Cordis / Schemastery**：`@deepseek-ai/cordis ^4.0.5-alpha.1 || ^4.2.0-alpha.3`、`@deepseek-ai/schemastery ^3.18.5-alpha.1 || ^3.20.0-alpha.3`。
 - **伴生子导出**：支持 `./grill`、`./guard` 与 `./invariant` 按需引用。

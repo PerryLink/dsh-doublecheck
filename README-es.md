@@ -10,7 +10,7 @@
 *Puerta de calidad de entrega para DeepSeek Harness: interroga los requisitos, prueba la implementación, demuestra la entrega y decide entre entregable o retrabajo antes del traspaso.*
 
 <!-- automd:compat -->
-DSH `>=0.3.0-rc.4 <0.4.0-0` (verificado `v0.3.0-rc.4`) · Node `>=24.9.0 <25` · Apache-2.0 · Complemento comunitario, sin afiliación con DeepSeek · [简体中文](README.md) | [English](README-en.md) | Español | [Português](README-pt.md) | [हिन्दी](README-hi.md)
+DSH `>=0.3.0-rc.4 <0.5.0-0` (verificado `v0.3.0-rc.4`) · Node `>=24.9.0 <25` · Apache-2.0 · Complemento comunitario, sin afiliación con DeepSeek · [简体中文](README.md) | [English](README-en.md) | Español | [Português](README-pt.md) | [हिन्दी](README-hi.md)
 <!-- /automd:compat -->
 
 <!-- automd:npm-downloads -->
@@ -102,7 +102,7 @@ La tabla siguiente muestra los 8 ajustes más comunes. Consulta [docs/configurat
 
 ## Compatibilidad
 
-- **DeepSeek Harness**: `>=0.3.0-rc.4 <0.4.0-0` (preajuste `dsh-doublecheck-readonly` y proyección `stateVersion: 3` verificados).
+- **DeepSeek Harness**: `>=0.3.0-rc.4 <0.5.0-0` (preajuste `dsh-doublecheck-readonly` y proyección `stateVersion: 3` verificados).
 - **Node.js**: `>=24.9.0 <25`.
 - **Cordis / Schemastery**: `@deepseek-ai/cordis ^4.0.5-alpha.1 || ^4.2.0-alpha.3`, `@deepseek-ai/schemastery ^3.18.5-alpha.1 || ^3.20.0-alpha.3`.
 - **Exportaciones por subruta**: Admite `./grill`, `./guard` y `./invariant`.

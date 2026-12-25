@@ -10,7 +10,7 @@
 *Delivery quality gate for DeepSeek Harness: grill the requirements, test the implementation, prove the delivery, and gate the handoff with a deliverable/rework decision.*
 
 <!-- automd:compat -->
-DSH `>=0.3.0-rc.4 <0.4.0-0` (verified `v0.3.0-rc.4`) · Node `>=24.9.0 <25` · Apache-2.0 · Community plugin, unaffiliated with DeepSeek · [简体中文](README.md) | English
+DSH `>=0.3.0-rc.4 <0.5.0-0` (verified `v0.3.0-rc.4`) · Node `>=24.9.0 <25` · Apache-2.0 · Community plugin, unaffiliated with DeepSeek · [简体中文](README.md) | English
 <!-- /automd:compat -->
 
 <!-- automd:npm-downloads -->
@@ -102,7 +102,7 @@ The table below lists the 8 most common settings. See [docs/configuration.md](do
 
 ## Compatibility
 
-- **DeepSeek Harness**: `>=0.3.0-rc.4 <0.4.0-0` (verified `dsh-doublecheck-readonly` preset and `stateVersion: 3` projection).
+- **DeepSeek Harness**: `>=0.3.0-rc.4 <0.5.0-0` (verified `dsh-doublecheck-readonly` preset and `stateVersion: 3` projection).
 - **Node.js**: `>=24.9.0 <25`.
 - **Cordis / Schemastery**: `@deepseek-ai/cordis ^4.0.5-alpha.1 || ^4.2.0-alpha.3`, `@deepseek-ai/schemastery ^3.18.5-alpha.1 || ^3.20.0-alpha.3`.
 - **Subpath Exports**: Supports `./grill`, `./guard`, and `./invariant`.

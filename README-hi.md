@@ -10,7 +10,7 @@
 *DeepSeek Harness के लिए डिलीवरी गुणवत्ता गेट: आवश्यकताओं की पड़ताल करें, कार्यान्वयन का परीक्षण करें, डिलीवरी सिद्ध करें, और डिलीवरेबल/रीवर्क निर्णय के साथ हैंडऑफ़ नियंत्रित करें।*
 
 <!-- automd:compat -->
-DSH `>=0.3.0-rc.4 <0.4.0-0` (सत्यापित `v0.3.0-rc.4`) · Node `>=24.9.0 <25` · Apache-2.0 · सामुदायिक प्लगइन, DeepSeek से संबद्ध नहीं · [简体中文](README.md) | [English](README-en.md) | [Español](README-es.md) | [Português](README-pt.md) | हिन्दी
+DSH `>=0.3.0-rc.4 <0.5.0-0` (सत्यापित `v0.3.0-rc.4`) · Node `>=24.9.0 <25` · Apache-2.0 · सामुदायिक प्लगइन, DeepSeek से संबद्ध नहीं · [简体中文](README.md) | [English](README-en.md) | [Español](README-es.md) | [Português](README-pt.md) | हिन्दी
 <!-- /automd:compat -->
 
 <!-- automd:npm-downloads -->
@@ -102,7 +102,7 @@ dsh --profile web --patch ./node_modules/dsh-doublecheck/strict.patch.yml
 
 ## संगतता
 
-- **DeepSeek Harness**: `>=0.3.0-rc.4 <0.4.0-0` (सत्यापित `dsh-doublecheck-readonly` प्रीसेट और `stateVersion: 3` प्रोजेक्शन)।
+- **DeepSeek Harness**: `>=0.3.0-rc.4 <0.5.0-0` (सत्यापित `dsh-doublecheck-readonly` प्रीसेट और `stateVersion: 3` प्रोजेक्शन)।
 - **Node.js**: `>=24.9.0 <25`।
 - **Cordis / Schemastery**: `@deepseek-ai/cordis ^4.0.5-alpha.1 || ^4.2.0-alpha.3`, `@deepseek-ai/schemastery ^3.18.5-alpha.1 || ^3.20.0-alpha.3`।
 - **सबपाथ एक्सपोर्ट**: `./grill`, `./guard`, और `./invariant` का समर्थन करता है।
