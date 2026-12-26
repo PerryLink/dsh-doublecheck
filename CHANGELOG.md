@@ -3,6 +3,12 @@
 
 
 
+## [0.10.1] - 2026-12-26
+
+### Changed
+
+- chore: DSH 0.4.x / Cordis 4.x compatibility, Windows test fixes, and CI concurrency guards for the 0.4.0 rollout.
+
 ## [0.10.0] - 2026-12-24
 
 ### Changed
