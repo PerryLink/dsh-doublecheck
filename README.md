@@ -39,6 +39,8 @@ dsh plugin --profile web add dsh-doublecheck
 
 ### 2. 检查实时状态并运行门禁
 
+> **前 5 分钟无焦虑验活卡**：① 默认强度为温和提醒（`intensity: 'remind'`），不会突然卡死普通对话；② 装完后先输入 `/doublecheck status` 即可零副作用验活；③ **Shell 管道避坑**：若在测试命令中使用了管道（如 `npm test | tee log.txt`），请务必先开启 `set -o pipefail`，否则管道退出码会被吞掉导致 Stage 2 误报红灯。
+
 ```text
 > /doublecheck status
 > /gate status

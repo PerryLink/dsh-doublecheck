@@ -51,6 +51,11 @@ For zero-config strict mode (`block` intensity on every gate plus required cover
 dsh --profile web --patch ./node_modules/dsh-doublecheck/strict.patch.yml
 ```
 
+> **First-5-Minute Verification**:
+> - **Quick check**: Run `/doublecheck status` and `/gate status` in chat right after restarting — both should respond immediately with 0 model calls.
+> - **Stage 2 shell-pipeline gotcha**: If your test command pipes output (e.g., `pnpm test | tee test.log`), enable `set -o pipefail` (bash/zsh) so a failing test doesn't get masked as exit code `0`.
+> - **Intensity**: Defaults to non-blocking reminders; apply `strict.patch.yml` only when you want hard `block` enforcement.
+
 ## Core Capabilities
 
 - **Requirements Grill (`doublecheck-grill`)**: Bundles four discipline skills (`grill-requirements`, `red-green-tdd`, `delivery-review`, `delivery-proof`) and three tools (`doublecheck_skills`, `doublecheck_spec`, `doublecheck_report`) to lock down a six-dimension spec before coding.
