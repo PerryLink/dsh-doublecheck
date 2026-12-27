@@ -3,6 +3,10 @@
 
 
 
+## [0.10.2] - 2026-12-27
+
+- Compatibility: support DeepSeek Harness `0.4.0-rc.1` and Node `>=24.9.0 <25 || >=26.13.1`.
+
 ## [0.10.1] - 2026-12-26
 
 ### Changed
