@@ -372,7 +372,10 @@ async function runLocalReviewer(
     return { findings: null, unavailable: 'the subagents seam is not mounted' }
   }
   const timeout = AbortSignal.timeout(reviewer.timeoutMs)
-  const runSignal = AbortSignal.any([signal, timeout])
+  const fiberSignal = (ctx as unknown as { fiber?: { signal?: AbortSignal } }).fiber?.signal
+  const signals = [signal, timeout]
+  if (fiberSignal instanceof AbortSignal) signals.push(fiberSignal)
+  const runSignal = AbortSignal.any(signals)
   let run: SubagentRun
   try {
     const activation = subagents as typeof subagents & GuardActivationService

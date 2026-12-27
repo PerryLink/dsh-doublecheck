@@ -200,7 +200,11 @@ export async function runAdversaryReview(
     return { verdict: 'unavailable', findings: [], text: prose.reviewUnavailableSeam }
   }
   const timeout = AbortSignal.timeout(config.adversaryTimeoutMs)
-  const signal = turnSignal === undefined ? timeout : AbortSignal.any([turnSignal, timeout])
+  const fiberSignal = (ctx as unknown as { fiber?: { signal?: AbortSignal } }).fiber?.signal
+  const signals = [timeout]
+  if (turnSignal !== undefined) signals.push(turnSignal)
+  if (fiberSignal instanceof AbortSignal) signals.push(fiberSignal)
+  const signal = signals.length === 1 ? timeout : AbortSignal.any(signals)
   let run: SubagentRun
   try {
     const activation = subagents as typeof subagents & GuardActivationService

@@ -111,6 +111,23 @@ declare module '@deepseek-ai/dsh-llm' {
   }
 }
 
+// DSH 0.4.0-alpha.3 / 0.4.0-rc.1 moved MessageSourceMap augmentation to '@deepseek-ai/dsh-llm/types'.
+declare module '@deepseek-ai/dsh-llm/types' {
+  interface MessageSourceMap {
+    'dsh-doublecheck': { kind: 'dsh-doublecheck' } & ContextFormed
+    'doublecheck-review': {
+      kind: 'doublecheck-review'
+      verdict: ReviewVerdict
+      findings: ReviewFinding[]
+    }
+    'doublecheck-gate': {
+      kind: 'doublecheck-gate'
+      verdict: GateVerdict
+      redCount: number
+    }
+  }
+}
+
 declare module '@deepseek-ai/cordis' {
   interface Events {
     /**

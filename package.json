@@ -2,7 +2,7 @@
   "name": "dsh-doublecheck",
   "version": "0.10.1",
   "description": "Delivery quality gate for DeepSeek Harness: grill the requirements, test the implementation, prove the delivery, and gate the handoff with a deliverable/rework decision.",
-  "packageManager": "pnpm@11.7.0",
+  "packageManager": "pnpm@11.28.5",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/PerryLink/dsh-doublecheck.git"
@@ -87,7 +87,11 @@
     "guard",
     "skill",
     "quality-gate",
-    "delivery-gate"
+    "delivery-gate",
+    "dsh",
+    "perrylink",
+    "verification",
+    "delivery"
   ],
   "author": "PerryLink",
   "license": "Apache-2.0",

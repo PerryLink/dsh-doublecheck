@@ -147,3 +147,7 @@ See [CHANGELOG.md](CHANGELOG.md) for release history. Licensed under [Apache-2.0
 
 <!-- automd:footer -->
 <!-- /automd:footer -->
+
+## DSH Compatibility
+
+- Verified compatible with **DeepSeek Harness `0.4.0-rc.1`** (Cordis 4.x lifecycle & plugin contract, `engines.dsh`: `>=0.3.0-rc.4 <0.5.0-0`).

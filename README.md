@@ -53,6 +53,11 @@ dsh plugin --profile web add dsh-doublecheck
 dsh --profile web --patch ./node_modules/dsh-doublecheck/strict.patch.yml
 ```
 
+
+### 从 DSH Desktop 市场安装
+
+所有 PerryLink 插件均可在 DSH Desktop 内置市场中浏览：**市场 → 来源 → 添加来源 → 粘贴** `https://perrylink-dsh-catalog.perrylink.workers.dev/catalog-source.json` **→ 选中**。安装仍需通过市场的 npm 身份校验与你的确认。
+
 ## 核心能力
 
 - **需求熔炉（`doublecheck-grill`）**：提供 4 项内置纪律技能（`grill-requirements`、`red-green-tdd`、`delivery-review`、`delivery-proof`）及 `doublecheck_skills`、`doublecheck_spec`、`doublecheck_report` 三个工具，先对齐六维 spec 再开工。
@@ -144,3 +149,7 @@ pnpm run build
 
 <!-- automd:footer -->
 <!-- /automd:footer -->
+
+## DSH 兼容性
+
+- 已适配 **DeepSeek Harness `0.4.0-rc.1`**（Cordis 4.x 生命周期与插件契约，`engines.dsh`: `>=0.3.0-rc.4 <0.5.0-0`）。

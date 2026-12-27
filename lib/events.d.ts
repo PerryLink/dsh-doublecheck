@@ -109,6 +109,23 @@ declare module '@deepseek-ai/dsh-llm' {
         };
     }
 }
+declare module '@deepseek-ai/dsh-llm/types' {
+    interface MessageSourceMap {
+        'dsh-doublecheck': {
+            kind: 'dsh-doublecheck';
+        } & ContextFormed;
+        'doublecheck-review': {
+            kind: 'doublecheck-review';
+            verdict: ReviewVerdict;
+            findings: ReviewFinding[];
+        };
+        'doublecheck-gate': {
+            kind: 'doublecheck-gate';
+            verdict: GateVerdict;
+            redCount: number;
+        };
+    }
+}
 declare module '@deepseek-ai/cordis' {
     interface Events {
         /**
