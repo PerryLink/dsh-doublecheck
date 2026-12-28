@@ -142,3 +142,7 @@ pnpm run build
 
 <!-- automd:footer -->
 <!-- /automd:footer -->
+
+## DSH के साथ संगतता
+
+- **DeepSeek Harness `0.4.0-rc.1`** के साथ संगतता सत्यापित (Cordis 4.x जीवनचक्र और प्लगइन अनुबंध, `engines.dsh`: `>=0.3.0-rc.4 <0.5.0-0`)।

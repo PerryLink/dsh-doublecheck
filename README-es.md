@@ -142,3 +142,7 @@ Consulta [CHANGELOG.md](CHANGELOG.md) para el historial de versiones. Licenciado
 
 <!-- automd:footer -->
 <!-- /automd:footer -->
+
+## Compatibilidad con DSH
+
+- Verificado compatible con **DeepSeek Harness `0.4.0-rc.1`** (contrato de ciclo de vida y plugins de Cordis 4.x, `engines.dsh`: `>=0.3.0-rc.4 <0.5.0-0`).
