@@ -375,71 +375,86 @@ async function runLocalReviewer(
   const fiberSignal = (ctx as unknown as { fiber?: { signal?: AbortSignal } }).fiber?.signal
   const signals = [signal, timeout]
   if (fiberSignal instanceof AbortSignal) signals.push(fiberSignal)
-  const runSignal = AbortSignal.any(signals)
-  let run: SubagentRun
-  try {
-    const activation = subagents as typeof subagents & GuardActivationService
-    const providerCapabilities = typeof activation.getProvider === 'function'
-      ? activation.getProvider(reviewer.provider)?.capabilities
-      : undefined
-    const useStructuredOutput = providerCapabilities?.outputSchema !== false
-    const taskText = useStructuredOutput
-      ? task
-      : `${task}\n\nRespond ONLY with a single JSON object matching { "findings": [...] } (no surrounding prose).`
-    const agentOptions = hostAgentOptions(reviewer.model, reviewer.reasoningEffort)
-    if (typeof activation.startActivation === 'function') {
-      const preset = await resolveReviewerPreset(ctx, reviewer.preset)
-      if (preset === undefined) {
-        return { findings: null, unavailable: 'this host uses subagents.startActivation and no read-only Agent Preset is available; set gate.consistency.preset/gate.review.preset to an explicit read-only Agent Preset' }
-      }
-      const started = await activation.startActivation(buildActivationSpec({
-        provider: reviewer.provider,
-        label,
-        prompt: [{ type: 'text', text: taskText }],
-        parent: agent,
-        ...useStructuredOutput ? { outputSchema: GATE_FINDINGS_SCHEMA } : {},
-        agentPreset: preset,
-        ...agentOptions === undefined ? {} : { agentOptions },
-        signal: runSignal,
-        delivery: 'caller',
-      }))
-      run = started as unknown as SubagentRun
-    } else {
-      const legacy = subagents as unknown as { start: (provider: string, options: Record<string, unknown>) => Promise<SubagentRun> }
-      run = await legacy.start(reviewer.provider, {
-        label,
-        prompt: [{ type: 'text', text: taskText }],
-        parent: agent,
-        signal: runSignal,
-        ...agentOptions === undefined ? {} : { agentOptions },
-        ...useStructuredOutput ? { outputSchema: GATE_FINDINGS_SCHEMA } : {},
-        toolFilter: { allow: reviewer.tools },
-      })
+  const scoped = new AbortController()
+  const listeners: Array<[AbortSignal, () => void]> = []
+  for (const s of signals) {
+    if (s.aborted) {
+      scoped.abort(s.reason)
+      break
     }
-  } catch (error) {
-    return { findings: null, unavailable: String(error) }
+    const onAbort = () => scoped.abort(s.reason)
+    s.addEventListener('abort', onAbort, { once: true })
+    listeners.push([s, onAbort])
   }
+  const runSignal = scoped.signal
   try {
-    let result: Awaited<typeof run.result>
+    let run: SubagentRun
     try {
-      result = await run.result
-    } catch (error) {
-      if (runSignal.aborted) {
-        return { findings: null, unavailable: signal.aborted ? 'aborted' : 'timed out' }
+      const activation = subagents as typeof subagents & GuardActivationService
+      const providerCapabilities = typeof activation.getProvider === 'function'
+        ? activation.getProvider(reviewer.provider)?.capabilities
+        : undefined
+      const useStructuredOutput = providerCapabilities?.outputSchema !== false
+      const taskText = useStructuredOutput
+        ? task
+        : `${task}\n\nRespond ONLY with a single JSON object matching { "findings": [...] } (no surrounding prose).`
+      const agentOptions = hostAgentOptions(reviewer.model, reviewer.reasoningEffort)
+      if (typeof activation.startActivation === 'function') {
+        const preset = await resolveReviewerPreset(ctx, reviewer.preset)
+        if (preset === undefined) {
+          return { findings: null, unavailable: 'this host uses subagents.startActivation and no read-only Agent Preset is available; set gate.consistency.preset/gate.review.preset to an explicit read-only Agent Preset' }
+        }
+        const started = await activation.startActivation(buildActivationSpec({
+          provider: reviewer.provider,
+          label,
+          prompt: [{ type: 'text', text: taskText }],
+          parent: agent,
+          ...useStructuredOutput ? { outputSchema: GATE_FINDINGS_SCHEMA } : {},
+          agentPreset: preset,
+          ...agentOptions === undefined ? {} : { agentOptions },
+          signal: runSignal,
+          delivery: 'caller',
+        }))
+        run = started as unknown as SubagentRun
+      } else {
+        const legacy = subagents as unknown as { start: (provider: string, options: Record<string, unknown>) => Promise<SubagentRun> }
+        run = await legacy.start(reviewer.provider, {
+          label,
+          prompt: [{ type: 'text', text: taskText }],
+          parent: agent,
+          signal: runSignal,
+          ...agentOptions === undefined ? {} : { agentOptions },
+          ...useStructuredOutput ? { outputSchema: GATE_FINDINGS_SCHEMA } : {},
+          toolFilter: { allow: reviewer.tools },
+        })
       }
+    } catch (error) {
       return { findings: null, unavailable: String(error) }
     }
-    if (result.stopReason !== 'completed') {
-      return { findings: null, unavailable: `stopped (${result.stopReason})` }
+    try {
+      let result: Awaited<typeof run.result>
+      try {
+        result = await run.result
+      } catch (error) {
+        if (runSignal.aborted) {
+          return { findings: null, unavailable: signal.aborted ? 'aborted' : 'timed out' }
+        }
+        return { findings: null, unavailable: String(error) }
+      }
+      if (result.stopReason !== 'completed') {
+        return { findings: null, unavailable: `stopped (${result.stopReason})` }
+      }
+      const structured = parseGuardSubagentJson(result as unknown as GuardSubagentResult) as { findings?: unknown } | undefined
+      const raw = structured?.findings
+      if (!Array.isArray(raw)) {
+        return { findings: null, unavailable: 'the reviewer returned no structured findings' }
+      }
+      return { findings: sortFindings(raw as ReviewFinding[]).slice(0, reviewer.maxFindings), unavailable: '' }
+    } finally {
+      await run.dispose()
     }
-    const structured = parseGuardSubagentJson(result as unknown as GuardSubagentResult) as { findings?: unknown } | undefined
-    const raw = structured?.findings
-    if (!Array.isArray(raw)) {
-      return { findings: null, unavailable: 'the reviewer returned no structured findings' }
-    }
-    return { findings: sortFindings(raw as ReviewFinding[]).slice(0, reviewer.maxFindings), unavailable: '' }
   } finally {
-    await run.dispose()
+    for (const [s, fn] of listeners) s.removeEventListener('abort', fn)
   }
 }
 

@@ -249,6 +249,8 @@ export interface Snapshot {
  * @param config - validated {@link Config}; reserved-module misuse fails loud here.
  */
 export function apply(ctx: Context, config: Config): void {
+  const fiber = (ctx as { fiber?: { isDisposed?: boolean; signal?: AbortSignal } }).fiber
+  if (fiber?.isDisposed || fiber?.signal?.aborted) return
   assertPositiveInteger('vagueTaskMaxChars', config.vagueTaskMaxChars)
   assertGuardTools(config.guardTools)
   // The effective gate config: the profile patch's `gate` block, layered over
@@ -279,6 +281,8 @@ export function apply(ctx: Context, config: Config): void {
   // host line without live Config fields has no `configure` at all, and the row
   // must still mount there.
   ctx.inject(['settings'], (child) => {
+    const childFiber = (child as { fiber?: { isDisposed?: boolean; signal?: AbortSignal } }).fiber
+    if (fiber?.isDisposed || fiber?.signal?.aborted || childFiber?.isDisposed || childFiber?.signal?.aborted) return
     const settings = child.settings as unknown as { configure?: (presentation: { auto?: boolean }, owner: Fiber) => () => void }
     if (typeof settings.configure !== 'function') return
     // Bound: the policy is read off the service instance, and the host's
@@ -291,6 +295,8 @@ export function apply(ctx: Context, config: Config): void {
   // profile without the registry still mounts the guard, and reviewers then
   // report their preset as unavailable unless one is configured explicitly.
   ctx.inject(['agentPresets'], (presetCtx) => {
+    const presetFiber = (presetCtx as unknown as { fiber?: { isDisposed?: boolean; signal?: AbortSignal } }).fiber
+    if (fiber?.isDisposed || fiber?.signal?.aborted || presetFiber?.isDisposed || presetFiber?.signal?.aborted) return
     const registry = (presetCtx as unknown as { agentPresets?: unknown }).agentPresets
     const registration = registerReadonlyPreset(registry)
     if (registration === undefined) return
@@ -540,6 +546,7 @@ export function apply(ctx: Context, config: Config): void {
   // failing test on record. Returning without `next()` for warn/block is the
   // deliberate veto — `remind` always delegates.
   ctx.on('tools/pre-execute', async (exec, next): Promise<PreToolDecision> => {
+    if (fiber?.isDisposed || fiber?.signal?.aborted) return next()
     const agent = exec.agent
     if (agent === undefined || !guardToolSet.has(exec.name)) return next()
     if (!doublecheckEnabled(agent.session)) return next()
@@ -652,6 +659,7 @@ export function apply(ctx: Context, config: Config): void {
   // reminder onto whatever decision came back. Denied and held calls flow
   // through this same waterfall, so their reminders ride too.
   ctx.on('tools/post-execute', async (exec, _result, next): Promise<PostToolDecision> => {
+    if (fiber?.isDisposed || fiber?.signal?.aborted) return next()
     const downstream = await next()
     const reminder = pendingReminders.get(exec)
     if (reminder === undefined) return downstream
@@ -741,6 +749,8 @@ export function apply(ctx: Context, config: Config): void {
   // status line (`renderDoublecheckLine`), not a JSON object.
   // Activates only when a projection registry is composed.
   ctx.inject(['sessionProjections'], (projectionCtx) => {
+    const projFiber = (projectionCtx as unknown as { fiber?: { isDisposed?: boolean; signal?: AbortSignal } }).fiber
+    if (fiber?.isDisposed || fiber?.signal?.aborted || projFiber?.isDisposed || projFiber?.signal?.aborted) return
     const registry = projectionCtx.get('sessionProjections') as {
       register(definition: {
         key: 'doublecheck'
@@ -793,6 +803,8 @@ export function apply(ctx: Context, config: Config): void {
   // context and throws on a duplicate package name, so the returned disposer
   // is the only unregistration path: hold it on this inject scope's fiber.
   ctx.inject(['invariants'], (invariantCtx) => {
+    const invFiber = (invariantCtx as unknown as { fiber?: { isDisposed?: boolean; signal?: AbortSignal } }).fiber
+    if (fiber?.isDisposed || fiber?.signal?.aborted || invFiber?.isDisposed || invFiber?.signal?.aborted) return
     const registry = invariantCtx.get('invariants') as InvariantRegistry | undefined
     if (registry === undefined) return
     invariantCtx.effect(

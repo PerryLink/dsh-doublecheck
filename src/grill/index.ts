@@ -123,6 +123,8 @@ type SpecWriteOutcome = { path: string | null; written: boolean }
  * @param config - validated {@link Config}.
  */
 export function apply(ctx: Context, config: Config): void {
+  const fiber = (ctx as { fiber?: { isDisposed?: boolean; signal?: AbortSignal } }).fiber
+  if (fiber?.isDisposed || fiber?.signal?.aborted) return
   ctx.skills.registerProvider(() => new BundledSkillProvider(ctx))
 
   const reportDetection = compileDetection({
@@ -186,6 +188,7 @@ export function apply(ctx: Context, config: Config): void {
         return [{ type: 'text', text: loaded }]
       },
     },
+    isConcurrencySafe: () => true,
     async execute(args, exec) {
       const lookup = { cwd: exec.agent?.session.header.cwd, signal: exec.signal, scope: exec.agent }
       const summaries = (await ctx.skills.list(lookup)).filter(skill => skill.provider === PROVIDER_NAME)
@@ -220,7 +223,7 @@ export function apply(ctx: Context, config: Config): void {
 
   ctx.tools.register(defineTool({
     name: SPEC_TOOL_NAME,
-    description: 'Record the grilled requirements spec for the current task. Fill all six fields after the requirements grill reaches consensus (goal, scope, acceptance criteria, failure modes, priorities, non-goals), so the contract is kept in the session and written to the workspace before implementation starts.',
+    description: 'Record the grilled requirements spec for the current task. Fill all six fields after the requirements grill reaches consensus (goal, scope, acceptance criteria, failure modes, priorities…',
     parameters: {
       goal: { type: 'string', required: true, description: 'What outcome the work must produce, in one verifiable sentence.' },
       scope: { type: 'string', required: true, description: 'What is in scope and what is out of scope for this change.' },
@@ -295,7 +298,7 @@ export function apply(ctx: Context, config: Config): void {
 
   ctx.tools.register(defineTool({
     name: 'doublecheck_report',
-    description: 'Consolidate this session\'s doublecheck discipline evidence into a delivery report: the committed spec, the red/green test timeline, the adversary review record, and a derived verdict. With verify enabled, orchestrates one parallel checker per spec dimension through the workflow seam and folds their verdicts in. The report is written to the workspace and returned as this call\'s result.',
+    description: 'Consolidate this session\'s doublecheck discipline evidence into a delivery report: the committed spec, the red/green test timeline, the adversary review record, and a derived verdict. With…',
     parameters: {
       filePath: { type: 'string', description: 'Optional workspace path for the markdown copy. Defaults to the configured report file in the session working directory.' },
       verify: { type: 'boolean', description: 'Whether to run the per-dimension verification workflow. Defaults to the configured reportVerify.' },

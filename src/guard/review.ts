@@ -204,58 +204,75 @@ export async function runAdversaryReview(
   const signals = [timeout]
   if (turnSignal !== undefined) signals.push(turnSignal)
   if (fiberSignal instanceof AbortSignal) signals.push(fiberSignal)
-  const signal = signals.length === 1 ? timeout : AbortSignal.any(signals)
-  let run: SubagentRun
-  try {
-    const activation = subagents as typeof subagents & GuardActivationService
-    const providerCapabilities = typeof activation.getProvider === 'function'
-      ? activation.getProvider(config.adversaryProvider)?.capabilities
-      : undefined
-    const useStructuredOutput = providerCapabilities?.outputSchema !== false
-    const taskText = useStructuredOutput
-      ? prose.criticTask
-      : `${prose.criticTask}\n\nRespond ONLY with a single JSON object matching { "findings": [...] } (no surrounding prose).`
-    const effectiveModel = config.adversaryModel ?? (await resolveAuxiliaryAdversaryModel(ctx, signal)) ?? null
-    const agentOptions = hostAgentOptions(effectiveModel, config.adversaryReasoningEffort)
-    if (typeof activation.startActivation === 'function') {
-      const preset = await resolveReviewerPreset(ctx, config.adversaryPreset)
-      if (preset === undefined) {
-        return { verdict: 'unavailable', findings: [], text: prose.reviewUnavailableFailed('this host uses subagents.startActivation and no read-only Agent Preset is available; set adversaryPreset to an explicit read-only Agent Preset') }
+  const scoped = signals.length === 1 ? undefined : new AbortController()
+  const listeners: Array<[AbortSignal, () => void]> = []
+  if (scoped !== undefined) {
+    for (const s of signals) {
+      if (s.aborted) {
+        scoped.abort(s.reason)
+        break
       }
-      const started = await activation.startActivation(buildActivationSpec({
-        provider: config.adversaryProvider,
-        label: 'doublecheck-adversary',
-        prompt: [{ type: 'text', text: taskText }],
-        parent: agent,
-        ...useStructuredOutput ? { outputSchema: REVIEW_OUTPUT_SCHEMA } : {},
-        agentPreset: preset,
-        ...agentOptions === undefined ? {} : { agentOptions },
-        signal,
-        delivery: 'caller',
-      }))
-      run = started as unknown as SubagentRun
-    } else {
-      const legacy = subagents as unknown as { start: (provider: string, options: Record<string, unknown>) => Promise<SubagentRun> }
-      run = await legacy.start(config.adversaryProvider, {
-        label: 'doublecheck-adversary',
-        prompt: [{ type: 'text', text: taskText }],
-        parent: agent,
-        signal,
-        ...agentOptions === undefined ? {} : { agentOptions },
-        ...useStructuredOutput ? { outputSchema: REVIEW_OUTPUT_SCHEMA } : {},
-        toolFilter: { allow: config.adversaryTools },
-      })
+      const onAbort = () => scoped.abort(s.reason)
+      s.addEventListener('abort', onAbort, { once: true })
+      listeners.push([s, onAbort])
     }
-  } catch (error) {
-    // Provider absence, capability rejection, or a child that could not be
-    // composed: the review itself never ran, and the notice says so.
-    return { verdict: 'unavailable', findings: [], text: prose.reviewUnavailableFailed(String(error)) }
   }
+  const signal = scoped !== undefined ? scoped.signal : timeout
   try {
-    const result = await settleResult(run, signal, prose, config.adversaryMaxFindings)
-    return result
+    let run: SubagentRun
+    try {
+      const activation = subagents as typeof subagents & GuardActivationService
+      const providerCapabilities = typeof activation.getProvider === 'function'
+        ? activation.getProvider(config.adversaryProvider)?.capabilities
+        : undefined
+      const useStructuredOutput = providerCapabilities?.outputSchema !== false
+      const taskText = useStructuredOutput
+        ? prose.criticTask
+        : `${prose.criticTask}\n\nRespond ONLY with a single JSON object matching { "findings": [...] } (no surrounding prose).`
+      const effectiveModel = config.adversaryModel ?? (await resolveAuxiliaryAdversaryModel(ctx, signal)) ?? null
+      const agentOptions = hostAgentOptions(effectiveModel, config.adversaryReasoningEffort)
+      if (typeof activation.startActivation === 'function') {
+        const preset = await resolveReviewerPreset(ctx, config.adversaryPreset)
+        if (preset === undefined) {
+          return { verdict: 'unavailable', findings: [], text: prose.reviewUnavailableFailed('this host uses subagents.startActivation and no read-only Agent Preset is available; set adversaryPreset to an explicit read-only Agent Preset') }
+        }
+        const started = await activation.startActivation(buildActivationSpec({
+          provider: config.adversaryProvider,
+          label: 'doublecheck-adversary',
+          prompt: [{ type: 'text', text: taskText }],
+          parent: agent,
+          ...useStructuredOutput ? { outputSchema: REVIEW_OUTPUT_SCHEMA } : {},
+          agentPreset: preset,
+          ...agentOptions === undefined ? {} : { agentOptions },
+          signal,
+          delivery: 'caller',
+        }))
+        run = started as unknown as SubagentRun
+      } else {
+        const legacy = subagents as unknown as { start: (provider: string, options: Record<string, unknown>) => Promise<SubagentRun> }
+        run = await legacy.start(config.adversaryProvider, {
+          label: 'doublecheck-adversary',
+          prompt: [{ type: 'text', text: taskText }],
+          parent: agent,
+          signal,
+          ...agentOptions === undefined ? {} : { agentOptions },
+          ...useStructuredOutput ? { outputSchema: REVIEW_OUTPUT_SCHEMA } : {},
+          toolFilter: { allow: config.adversaryTools },
+        })
+      }
+    } catch (error) {
+      // Provider absence, capability rejection, or a child that could not be
+      // composed: the review itself never ran, and the notice says so.
+      return { verdict: 'unavailable', findings: [], text: prose.reviewUnavailableFailed(String(error)) }
+    }
+    try {
+      const result = await settleResult(run, signal, prose, config.adversaryMaxFindings)
+      return result
+    } finally {
+      await run.dispose()
+    }
   } finally {
-    await run.dispose()
+    for (const [s, fn] of listeners) s.removeEventListener('abort', fn)
   }
 }
 
