@@ -1,18 +1,24 @@
-// README sync gate: every checked README must carry the same number of `## `
-// sections as the English source, state the install command, and contain every
-// configuration-table key. Section headings may be translated; the English
-// file is the source of truth.
-//
-// File list after the dotted-name migration: `README-en.md` is the English
-// source and `README.md` is the Chinese main page. The dotted es/pt/hi siblings
-// are updated in the same commit but are not gated here — listing them would
-// re-open the package.json `files[]` sync this gate does not own.
+// Eleven-language README sync gate: every checked README must carry the same
+// number of `## ` sections as the English source, state the install command,
+// contain every configuration-table key, and link to all 10 peer READMEs.
 import { readFileSync, existsSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)))
-const FILES = ['README-en.md', 'README.md', 'README-es.md', 'README-pt.md', 'README-hi.md']
+const FILES = [
+  'README-en.md',
+  'README.md',
+  'README-zh-TW.md',
+  'README-ja.md',
+  'README-ko.md',
+  'README-hi.md',
+  'README-es.md',
+  'README-pt.md',
+  'README-fr.md',
+  'README-de.md',
+  'README-ru.md',
+]
 const INSTALL_COMMAND = 'dsh plugin --profile web add dsh-doublecheck'
 
 const failures = []
@@ -27,8 +33,6 @@ const read = (file) => {
 
 const sectionCount = (text) => (text.match(/^## /gmu) ?? []).length
 
-// Configuration-table keys: every backtick-quoted token in the first cell of
-// each row under the "## Configuration" section (until the next `## ` heading).
 const configKeysOf = (text) => {
   const lines = text.split(/\r?\n/u)
   const start = lines.findIndex(line => /^##\s+Configuration\s*$/u.test(line))
@@ -66,6 +70,11 @@ for (let index = 0; index < FILES.length; index++) {
   }
   for (const key of expectedKeys) {
     if (!text.includes(`\`${key}\``)) failures.push(`${file}: missing the config key \`${key}\``)
+  }
+  for (const peer of FILES) {
+    if (peer !== file && !text.includes(`(${peer})`)) {
+      failures.push(`${file}: missing peer language link (${peer})`)
+    }
   }
 }
 

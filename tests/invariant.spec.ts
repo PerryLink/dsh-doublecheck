@@ -68,9 +68,28 @@ describe('standalone invariant companion', () => {
     expect(register).toHaveBeenCalledTimes(1)
     expect(register.mock.calls[0]?.[0]).toBe(PACKAGE_NAME)
 
+    // Exercise the standalone companion installer and its envelope-only detection().
+    const installer = register.mock.calls[0]?.[1] as companion.InvariantInstaller
+    const childCtx = new Context()
+    const fail = vi.fn(() => undefined as never)
+    await installer(childCtx, fail as unknown as companion.InvariantFailure)
+    childCtx.emit('doublecheck/report', {
+      session: fakeSession([]),
+      verdict: 'grill',
+      verification: null,
+      path: null,
+      written: false,
+    })
+    expect(fail).not.toHaveBeenCalled()
+
     await fiber.dispose()
     expect(unregister).toHaveBeenCalledTimes(1)
     removeService()
+  })
+
+  it('throws when loaded without the host invariants service', () => {
+    const ctx = new Context()
+    expect(() => companion.apply(ctx)).toThrow('requires the "invariants" service')
   })
 })
 
@@ -135,8 +154,55 @@ describe('installInvariant checks', () => {
     expect(fail).toHaveBeenCalledWith(expect.stringContaining('failing verification check'))
   })
 
-  it('rejects review findings with invalid severity or empty fields', () => {
+  it('accepts consistent verification verdicts (challenged, proven, unverified)', () => {
     const { ctx, fail, session } = install({ detection })
+    ctx.emit('doublecheck/report', {
+      session,
+      verdict: 'challenged',
+      verification: { checks: [{ dimension: 'goal', verdict: 'fail', evidence: 'e', note: '' }], complete: true },
+      path: null,
+      written: false,
+    })
+    ctx.emit('doublecheck/report', {
+      session,
+      verdict: 'proven',
+      verification: { checks: [{ dimension: 'goal', verdict: 'pass', evidence: 'e', note: '' }], complete: true },
+      path: null,
+      written: false,
+    })
+    ctx.emit('doublecheck/report', {
+      session,
+      verdict: 'unverified',
+      verification: { checks: [{ dimension: 'goal', verdict: 'pass', evidence: 'e', note: '' }], complete: false },
+      path: null,
+      written: false,
+    })
+    expect(fail).not.toHaveBeenCalled()
+  })
+
+  it('rejects a spec announcement with a non-string field', () => {
+    const { ctx, fail, session } = install({ detection })
+    ctx.emit('doublecheck/spec', {
+      session,
+      spec: { goal: 123 as unknown as string, scope: 's', acceptanceCriteria: 'a', failureModes: 'f', priorities: 'p', nonGoals: 'n' },
+      path: null,
+      written: false,
+    })
+    expect(fail).toHaveBeenCalledWith(expect.stringContaining('empty "goal"'))
+  })
+
+  it('rejects review findings with invalid verdict, severity, or empty/non-string fields', () => {
+    const { ctx, fail, session } = install({ detection })
+    ctx.emit('doublecheck/review', {
+      session,
+      agent: fakeAgent(session),
+      verdict: 'bogus' as never,
+      findings: [],
+      text: 'review',
+    })
+    expect(fail).toHaveBeenCalledWith(expect.stringContaining('invalid verdict'))
+
+    fail.mockClear()
     ctx.emit('doublecheck/review', {
       session,
       agent: fakeAgent(session),
@@ -145,9 +211,49 @@ describe('installInvariant checks', () => {
       text: 'review',
     })
     expect(fail).toHaveBeenCalledWith(expect.stringContaining('invalid severity'))
+
+    fail.mockClear()
+    ctx.emit('doublecheck/review', {
+      session,
+      agent: fakeAgent(session),
+      verdict: 'findings',
+      findings: [{ severity: 'major', title: '   ', detail: 'd' }],
+      text: 'review',
+    })
+    expect(fail).toHaveBeenCalledWith(expect.stringContaining('empty title'))
+
+    fail.mockClear()
+    ctx.emit('doublecheck/review', {
+      session,
+      agent: fakeAgent(session),
+      verdict: 'findings',
+      findings: [{ severity: 'major', title: 42 as unknown as string, detail: 'd' }],
+      text: 'review',
+    })
+    expect(fail).toHaveBeenCalledWith(expect.stringContaining('empty title'))
+
+    fail.mockClear()
+    ctx.emit('doublecheck/review', {
+      session,
+      agent: fakeAgent(session),
+      verdict: 'findings',
+      findings: [{ severity: 'minor', title: 'valid title', detail: ' ' }],
+      text: 'review',
+    })
+    expect(fail).toHaveBeenCalledWith(expect.stringContaining('empty detail'))
+
+    fail.mockClear()
+    ctx.emit('doublecheck/review', {
+      session,
+      agent: fakeAgent(session),
+      verdict: 'findings',
+      findings: [{ severity: 'info', title: 'valid title', detail: null as unknown as string }],
+      text: 'review',
+    })
+    expect(fail).toHaveBeenCalledWith(expect.stringContaining('empty detail'))
   })
 
-  it('accepts well-formed review records', () => {
+  it('accepts well-formed review records with clean or valid findings', () => {
     const { ctx, fail, session } = install({ detection })
     ctx.emit('doublecheck/review', {
       session,
@@ -155,6 +261,13 @@ describe('installInvariant checks', () => {
       verdict: 'clean',
       findings: [],
       text: 'clean',
+    })
+    ctx.emit('doublecheck/review', {
+      session,
+      agent: fakeAgent(session),
+      verdict: 'findings',
+      findings: [{ severity: 'major', title: 'Missing guard', detail: 'Line 12 lacks null check' }],
+      text: 'findings',
     })
     expect(fail).not.toHaveBeenCalled()
   })
